@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Datananalyses — MD-documenten</title>
+  <title>MD-documenten — GitHub &amp; Vercel</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -127,23 +127,32 @@
 
     .doc-item {
       border-bottom: 1px solid var(--border);
-    }
-
-    .doc-link {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      padding: 0.9rem 0.6rem;
-      text-decoration: none;
-      color: var(--text);
+      gap: 0.75rem;
+      padding: 0.85rem 0.6rem;
       transition: background-color 0.15s ease;
     }
 
-    .doc-link:hover,
-    .doc-link:focus-visible {
+    .doc-item:hover {
       background-color: var(--surface);
-      outline: none;
+    }
+
+    .doc-link {
+      flex: 1 1 220px;
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text);
+      padding: 0.15rem 0;
+    }
+
+    .doc-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 3px;
     }
 
     .doc-link:hover .doc-title,
@@ -159,26 +168,175 @@
 
     .doc-meta {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.5rem;
       flex-shrink: 0;
       font-size: 0.75rem;
       color: var(--muted);
     }
 
-    .badge {
+    .doc-action {
       display: inline-block;
-      padding: 0.15rem 0.45rem;
-      border-radius: 3px;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
       font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .badge-md {
+    .doc-action-vercel {
       background-color: var(--accent);
       color: #ffffff;
+      border: 1px solid var(--accent);
+    }
+
+    .doc-action-vercel:hover,
+    .doc-action-vercel:focus-visible {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      outline: none;
+    }
+
+    .doc-action-github {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .doc-action-github:hover,
+    .doc-action-github:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      outline: none;
+    }
+
+    /* Geïntegreerde Markdown-lezer (Vercel-weergave) */
+    .reader-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .reader-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .md-content {
+      font-size: 1rem;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .md-content h1,
+    .md-content h2,
+    .md-content h3,
+    .md-content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      margin-top: 1.6rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .md-content h1 {
+      font-size: 1.55rem;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.35rem;
+      margin-top: 0;
+    }
+
+    .md-content h2 {
+      font-size: 1.25rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.25rem;
+    }
+
+    .md-content p {
+      margin: 0 0 1rem;
+    }
+
+    .md-content a {
+      color: var(--accent);
+    }
+
+    .md-content blockquote {
+      margin: 1rem 0;
+      padding: 0.65rem 1rem;
+      border-left: 4px solid var(--accent);
+      background-color: var(--surface);
+      color: var(--muted);
+    }
+
+    .md-content pre {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .md-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background-color: var(--surface);
+      padding: 0.1rem 0.3rem;
+      border-radius: 3px;
+      font-size: 0.88em;
+    }
+
+    .md-content pre code {
+      background: transparent;
+      padding: 0;
+    }
+
+    .md-content ul,
+    .md-content ol {
+      margin: 0 0 1rem;
+      padding-left: 1.5rem;
+    }
+
+    .md-content li {
+      margin-bottom: 0.3rem;
+    }
+
+    .md-content hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .md-table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .md-content th,
+    .md-content td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.7rem;
+      text-align: left;
+    }
+
+    .md-content th {
+      background-color: var(--surface);
+      font-weight: 700;
     }
 
     .error-box {
@@ -214,8 +372,8 @@
   <div class="container">
     <header>
       <div>
-        <h1>Datananalyses — MD-documenten</h1>
-        <p>Automatisch overzicht van Markdown-documenten (<code>.md</code>) in <strong>goija/datananalyses</strong></p>
+        <h1>MD-documenten</h1>
+        <p>Overzicht van Markdown-documenten (<code>.md</code>) in <strong>goija/mddocumenten</strong> — op Vercel &amp; GitHub</p>
       </div>
       <div class="controls" aria-label="Tekstgrootte aanpassen">
         <button type="button" id="font-dec" aria-label="Kleiner lettertype">A-</button>
@@ -225,26 +383,40 @@
     </header>
 
     <main>
-      <div class="toolbar">
-        <input
-          type="search"
-          id="filter-input"
-          class="search-input"
-          placeholder="Filter MD-documenten op naam..."
-          aria-label="Filter MD-documenten op naam"
-        >
-        <button type="button" id="refresh-btn">Lijst vernieuwen</button>
-      </div>
+      <section id="list-view">
+        <div class="toolbar">
+          <input
+            type="search"
+            id="filter-input"
+            class="search-input"
+            placeholder="Filter MD-documenten op naam..."
+            aria-label="Filter MD-documenten op naam"
+          >
+          <button type="button" id="refresh-btn">Lijst vernieuwen</button>
+        </div>
 
-      <p id="status" class="status" aria-live="polite">MD-documenten ophalen uit GitHub...</p>
+        <p id="status" class="status" aria-live="polite">MD-documenten ophalen uit GitHub...</p>
 
-      <nav aria-label="Markdown-documenten in repository">
-        <ul id="repo-links" class="doc-list"></ul>
-      </nav>
+        <nav aria-label="Markdown-documenten in repository">
+          <ul id="repo-links" class="doc-list"></ul>
+        </nav>
+      </section>
+
+      <section id="reader-view" hidden aria-label="Documentweergave">
+        <div class="reader-bar">
+          <button type="button" id="back-btn">&larr; Terug naar overzicht</button>
+          <div class="reader-actions">
+            <a id="reader-raw-link" class="doc-action doc-action-github" href="#" target="_blank" rel="noopener noreferrer">Raw .md &#8599;</a>
+            <a id="reader-gh-link" class="doc-action doc-action-vercel" href="#" target="_blank" rel="noopener noreferrer">Bekijk op GitHub &#8599;</a>
+          </div>
+        </div>
+        <p id="reader-status" class="status" aria-live="polite"></p>
+        <article id="reader-content" class="md-content"></article>
+      </section>
     </main>
 
     <footer>
-      <span>Bron: <a href="https://github.com/goija/datananalyses" target="_blank" rel="noopener noreferrer">github.com/goija/datananalyses</a></span>
+      <span>Bron: <a href="https://github.com/goija/mddocumenten" target="_blank" rel="noopener noreferrer">github.com/goija/mddocumenten</a></span>
       <span id="last-updated"></span>
     </footer>
   </div>
@@ -252,10 +424,18 @@
   <script>
     (() => {
       const OWNER = 'goija';
-      const REPO = 'datananalyses';
+      const REPO = 'mddocumenten';
       const EXCLUDE = new Set(['README.md']);
       const CACHE_KEY = `gh_md_files_${OWNER}_${REPO}`;
       const CACHE_TTL = 5 * 60 * 1000; // 5 minuten
+
+      const listView = document.getElementById('list-view');
+      const readerView = document.getElementById('reader-view');
+      const readerStatus = document.getElementById('reader-status');
+      const readerContent = document.getElementById('reader-content');
+      const readerGhLink = document.getElementById('reader-gh-link');
+      const readerRawLink = document.getElementById('reader-raw-link');
+      const backBtn = document.getElementById('back-btn');
 
       const listEl = document.getElementById('repo-links');
       const statusEl = document.getElementById('status');
@@ -280,6 +460,205 @@
         return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
       };
 
+      // Veilige HTML-escaping en compacte Markdown-parser (geen externe bibliotheken)
+      const escapeHtml = (str) => str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const renderInline = (text) => {
+        let out = escapeHtml(text);
+        out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+        out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+          const safeUrl = /^(https?:|mailto:|#|\/|\.)/i.test(url.trim()) ? url.trim() : '#';
+          const ext = /^https?:/i.test(safeUrl) ? ' target="_blank" rel="noopener noreferrer"' : '';
+          return `<a href="${safeUrl}"${ext}>${label}</a>`;
+        });
+        return out;
+      };
+
+      const renderMarkdown = (md) => {
+        const lines = md.replace(/\r\n?/g, '\n').split('\n');
+        const html = [];
+        let i = 0;
+
+        while (i < lines.length) {
+          const line = lines[i];
+
+          // Codeblok (```)
+          if (/^```/.test(line.trim())) {
+            const codeLines = [];
+            i++;
+            while (i < lines.length && !/^```/.test(lines[i].trim())) {
+              codeLines.push(lines[i]);
+              i++;
+            }
+            i++;
+            html.push(`<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
+            continue;
+          }
+
+          // Lege regel
+          if (!line.trim()) {
+            i++;
+            continue;
+          }
+
+          // Horizontale lijn
+          if (/^(\*{3,}|-{3,}|_{3,})\s*$/.test(line.trim())) {
+            html.push('<hr>');
+            i++;
+            continue;
+          }
+
+          // Koppen (# t/m ######)
+          const headingMatch = line.match(/^(#{1,6})\s+(.*)$/);
+          if (headingMatch) {
+            const lvl = headingMatch[1].length;
+            html.push(`<h${lvl}>${renderInline(headingMatch[2].trim())}</h${lvl}>`);
+            i++;
+            continue;
+          }
+
+          // Tabel (| ... | gevolgd door |---|)
+          if (line.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+            const parseRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+            const headers = parseRow(line);
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+              rows.push(parseRow(lines[i]));
+              i++;
+            }
+            const thead = `<thead><tr>${headers.map((h) => `<th>${renderInline(h)}</th>`).join('')}</tr></thead>`;
+            const tbody = `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${renderInline(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+            html.push(`<div class="md-table-wrap"><table>${thead}${tbody}</table></div>`);
+            continue;
+          }
+
+          // Citaatblok (>)
+          if (/^>\s?/.test(line)) {
+            const quoteLines = [];
+            while (i < lines.length && /^>\s?/.test(lines[i])) {
+              quoteLines.push(lines[i].replace(/^>\s?/, ''));
+              i++;
+            }
+            html.push(`<blockquote>${quoteLines.map((l) => renderInline(l)).join('<br>')}</blockquote>`);
+            continue;
+          }
+
+          // Ongeordende lijst (- of *)
+          if (/^\s*[-*+]\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+              items.push(`<li>${renderInline(lines[i].replace(/^\s*[-*+]\s+/, ''))}</li>`);
+              i++;
+            }
+            html.push(`<ul>${items.join('')}</ul>`);
+            continue;
+          }
+
+          // Geordende lijst (1.)
+          if (/^\s*\d+\.\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+              items.push(`<li>${renderInline(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+              i++;
+            }
+            html.push(`<ol>${items.join('')}</ol>`);
+            continue;
+          }
+
+          // Alinea
+          const paraLines = [];
+          while (
+            i < lines.length &&
+            lines[i].trim() &&
+            !/^(#{1,6}\s|```|>\s?|\s*[-*+]\s+|\s*\d+\.\s+|(\*{3,}|-{3,}|_{3,})\s*$)/.test(lines[i])
+          ) {
+            paraLines.push(lines[i]);
+            i++;
+          }
+          html.push(`<p>${paraLines.map((l) => renderInline(l)).join('<br>')}</p>`);
+        }
+
+        return html.join('\n');
+      };
+
+      const openDocument = async (fileName) => {
+        const file = allFiles.find((f) => f.name === fileName);
+        const ghUrl = file ? file.html_url : `https://github.com/${OWNER}/${REPO}/blob/main/${encodeURIComponent(fileName)}`;
+        const rawFallback = file && file.download_url
+          ? file.download_url
+          : `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${encodeURIComponent(fileName)}`;
+        const localUrl = `./${encodeURIComponent(fileName)}`;
+
+        listView.hidden = true;
+        readerView.hidden = false;
+        readerContent.textContent = '';
+        readerStatus.textContent = `Document "${fileName}" laden...`;
+        readerGhLink.href = ghUrl;
+        readerRawLink.href = window.location.protocol.startsWith('http') ? localUrl : rawFallback;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        try {
+          let res = null;
+          // Op Vercel eerst het eigen lokale .md-bestand ophalen; anders fallback naar GitHub raw
+          if (window.location.protocol.startsWith('http')) {
+            try {
+              const localRes = await fetch(localUrl);
+              if (localRes.ok) {
+                const ct = localRes.headers.get('content-type') || '';
+                if (!ct.includes('text/html')) res = localRes;
+              }
+            } catch (_) {
+              // Fallback naar raw GitHub volgt hieronder
+            }
+          }
+
+          if (!res) {
+            res = await fetch(rawFallback);
+          }
+
+          if (!res.ok) {
+            throw new Error(`Kon bestand niet ophalen (status ${res.status})`);
+          }
+
+          const mdText = await res.text();
+          readerStatus.textContent = '';
+          readerContent.innerHTML = renderMarkdown(mdText);
+        } catch (err) {
+          readerStatus.textContent = '';
+          readerContent.textContent = '';
+          const box = document.createElement('div');
+          box.className = 'error-box';
+          box.textContent = `Kon "${fileName}" niet direct weergeven (${err.message}). Gebruik de knop "Bekijk op GitHub" rechtsboven.`;
+          readerContent.appendChild(box);
+        }
+      };
+
+      const closeDocument = () => {
+        readerView.hidden = true;
+        listView.hidden = false;
+        if (window.location.hash.startsWith('#doc=')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      };
+
+      const syncFromHash = () => {
+        const match = window.location.hash.match(/^#doc=(.+)$/);
+        if (match) {
+          const name = decodeURIComponent(match[1]);
+          openDocument(name);
+        } else {
+          readerView.hidden = true;
+          listView.hidden = false;
+        }
+      };
+
       const renderList = (files) => {
         listEl.textContent = '';
 
@@ -293,19 +672,19 @@
         const fragment = document.createDocumentFragment();
         files.forEach((file) => {
           const cleanName = file.name.replace(/\.md$/i, '');
+          const vercelHash = `#doc=${encodeURIComponent(file.name)}`;
 
           const li = document.createElement('li');
           li.className = 'doc-item';
 
-          const a = document.createElement('a');
-          a.className = 'doc-link';
-          a.href = file.html_url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
+          const titleLink = document.createElement('a');
+          titleLink.className = 'doc-link';
+          titleLink.href = vercelHash;
 
           const titleSpan = document.createElement('span');
           titleSpan.className = 'doc-title';
           titleSpan.textContent = cleanName;
+          titleLink.appendChild(titleSpan);
 
           const metaSpan = document.createElement('span');
           metaSpan.className = 'doc-meta';
@@ -313,16 +692,26 @@
           const sizeSpan = document.createElement('span');
           sizeSpan.textContent = formatSize(file.size);
 
-          const badge = document.createElement('span');
-          badge.className = 'badge badge-md';
-          badge.textContent = 'MD';
+          const vercelLink = document.createElement('a');
+          vercelLink.className = 'doc-action doc-action-vercel';
+          vercelLink.href = vercelHash;
+          vercelLink.textContent = 'Vercel';
+          vercelLink.title = 'Lees direct opgemaakt op deze Vercel-pagina';
+
+          const ghLink = document.createElement('a');
+          ghLink.className = 'doc-action doc-action-github';
+          ghLink.href = file.html_url;
+          ghLink.target = '_blank';
+          ghLink.rel = 'noopener noreferrer';
+          ghLink.textContent = 'GitHub ↗';
+          ghLink.title = 'Open Markdown-bestand op GitHub';
 
           metaSpan.appendChild(sizeSpan);
-          metaSpan.appendChild(badge);
+          metaSpan.appendChild(vercelLink);
+          metaSpan.appendChild(ghLink);
 
-          a.appendChild(titleSpan);
-          a.appendChild(metaSpan);
-          li.appendChild(a);
+          li.appendChild(titleLink);
+          li.appendChild(metaSpan);
           fragment.appendChild(li);
         });
 
@@ -369,6 +758,7 @@
                 allFiles = data;
                 lastUpdatedEl.textContent = `Bijgewerkt: ${new Date(ts).toLocaleTimeString('nl-NL')}`;
                 applyFilter();
+                syncFromHash();
                 return;
               }
             }
@@ -392,6 +782,7 @@
           sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: now, data: allFiles }));
           lastUpdatedEl.textContent = `Bijgewerkt: ${new Date(now).toLocaleTimeString('nl-NL')}`;
           applyFilter();
+          syncFromHash();
         } catch (err) {
           renderError(err.message);
         }
@@ -399,6 +790,8 @@
 
       filterInput.addEventListener('input', applyFilter);
       refreshBtn.addEventListener('click', () => loadFiles(true));
+      backBtn.addEventListener('click', closeDocument);
+      window.addEventListener('hashchange', syncFromHash);
 
       loadFiles();
     })();
