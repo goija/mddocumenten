@@ -514,6 +514,22 @@
       border-color: var(--accent);
     }
 
+    .badge {
+      display: inline-block;
+      padding: 0.16rem 0.46rem;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.68rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge-md {
+      background: #efefef;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
     .badge-type {
       background: #111111;
       color: #ffffff;
@@ -1040,6 +1056,20 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       const roleVerweerderBtn = document.getElementById('role-verweerder');
       const navDocsBtn = document.getElementById('nav-docs-btn');
       const navEncryptBtn = document.getElementById('nav-encrypt-btn');
+      const navDemoBtn = document.getElementById('nav-demo-btn');
+
+      const viewDocs = document.getElementById('view-docs');
+      const viewEncrypt = document.getElementById('view-encrypt');
+      const viewReader = document.getElementById('view-reader');
+      const cryptoWarning = document.getElementById('crypto-warning');
+
+      const redactSummary = document.getElementById('redact-summary');
+      const optRedactPii = document.getElementById('opt-redact-pii');
+      const optRedactDocnums = document.getElementById('opt-redact-docnums');
+      const optRedactExtra = document.getElementById('opt-redact-extra');
+      const optRedactAllOn = document.getElementById('opt-redact-all-on');
+      const optRedactAllOff = document.getElementById('opt-redact-all-off');
+
       // Overzicht
       const filterInput = document.getElementById('filter-input');
       const caseFilter = document.getElementById('case-filter');
@@ -1094,11 +1124,12 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       let allFiles = [];            // GitHub-bestanden (alle typen & submappen/zaken)
       let localFiles = [];          // Lokaal toegevoegde bestanden per zaak
       const selectedKeys = new Set();
-      let activeSession = null;     // { pw, ks?, role, exp? }
-      let expiryTimer = null;
-      let currentRawMd = null;  // Huidige geopende (of ontsleutelde) tekst
+      let activeReqId = 0;
+      let currentRawMd = null;      // Huidige geopende (of ontsleutelde) tekst
       let currentVault = null;
       let currentLatex = [];
+      let lastEncryptedMd = '';
+      let encFileName = 'document.md';
 
       /* ======================================================================
          GITHUB DOCUMENTENLIJST & MULTI-BESTAND DOWNLOADER (ALLE TYPEN / ZAKEN)
@@ -1618,8 +1649,6 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       const openLocalMd = async (fileItem) => {
         const reqId = ++activeReqId;
         resetReader();
-        currentDemoPw = null;
-        currentVault = null;
         showView('reader');
         readerGhLink.hidden = true;
         readerStatus.textContent = `Lokaal bestand "${fileItem.name}" openen...`;
@@ -1628,8 +1657,17 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
           if (reqId !== activeReqId) return;
           readerStatus.textContent = '';
           const vault = parseVaultBlock(text);
-          if (vault) showLockScreen(fileItem.name, vault, false);
-          else displayMd(text, true);
+          if (vault) {
+            currentVault = vault;
+            lockCard.hidden = false;
+            unlockKsWrap.hidden = vault.type !== 'KS2';
+            const rol = vault.data.role ? ` (${vault.data.role})` : '';
+            lockMeta.textContent = `Bestand "${fileItem.name}"${rol} is beveiligd met een wachtwoord.`;
+            renderActiveDocument();
+          } else {
+            currentRawMd = text;
+            renderActiveDocument();
+          }
         } catch (err) {
           readerStatus.textContent = `Kon "${fileItem.name}" niet openen (${err.message}).`;
         }
@@ -2074,94 +2112,6 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       };
 
       /* ======================================================================
-         GITHUB DOCUMENTENLIJST
-         ====================================================================== */
-      const renderList = (files) => {
-        repoLinksEl.textContent = '';
-        if (files.length === 0) {
-          statusEl.textContent = allFiles.length === 0
-            ? 'Nog geen .md-documenten in goija/mddocumenten. Klik op "Voorbeeld testen" om het zwartlakken direct uit te proberen.'
-            : 'Geen documenten gevonden voor deze zoekterm.';
-          return;
-        }
-        statusEl.textContent = `${files.length} document${files.length === 1 ? '' : 'en'} beschikbaar.`;
-        const frag = document.createDocumentFragment();
-        files.forEach((f) => {
-          const href = `#doc=${encodeURIComponent(f.name)}`;
-          const li = document.createElement('li');
-          li.className = 'doc-item';
-
-          const a = document.createElement('a');
-          a.className = 'doc-link';
-          a.href = href;
-          a.textContent = f.name.replace(/\.md$/i, '');
-
-          const meta = document.createElement('span');
-          meta.className = 'doc-meta';
-
-          const sz = document.createElement('span');
-          sz.textContent = formatSize(f.size);
-          meta.appendChild(sz);
-
-          const open = document.createElement('a');
-          open.className = 'btn-link btn-small btn-accent';
-          open.href = href;
-          open.textContent = 'Openen';
-          meta.appendChild(open);
-
-          const gh = document.createElement('a');
-          gh.className = 'btn-link btn-small';
-          gh.href = f.html_url;
-          gh.target = '_blank';
-          gh.rel = 'noopener noreferrer';
-          gh.textContent = 'GitHub ↗';
-          meta.appendChild(gh);
-
-          li.appendChild(a);
-          li.appendChild(meta);
-          frag.appendChild(li);
-        });
-        repoLinksEl.appendChild(frag);
-      };
-
-      const applyFilter = () => {
-        const q = filterInput.value.trim().toLowerCase();
-        renderList(q ? allFiles.filter((f) => f.name.toLowerCase().includes(q)) : allFiles);
-      };
-
-      const loadFiles = async (force = false) => {
-        statusEl.textContent = 'Documenten ophalen uit GitHub...';
-        repoLinksEl.textContent = '';
-        try {
-          if (!force) {
-            try {
-              const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-              if (c && Array.isArray(c.data) && Date.now() - c.ts < CACHE_TTL) {
-                allFiles = c.data;
-                lastUpdatedEl.textContent = `Bijgewerkt: ${new Date(c.ts).toLocaleTimeString('nl-NL')}`;
-                applyFilter();
-                syncHash();
-                return;
-              }
-            } catch (_) {}
-          }
-          const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
-          if (!res.ok) throw new Error(`Status ${res.status}`);
-          const items = await res.json();
-          allFiles = (Array.isArray(items) ? items : [])
-            .filter((x) => x.type === 'file' && /\.md$/i.test(x.name) && !EXCLUDE.has(x.name))
-            .sort((a, b) => a.name.localeCompare(b.name, 'nl'));
-          const now = Date.now();
-          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: now, data: allFiles })); } catch (_) {}
-          lastUpdatedEl.textContent = `Bijgewerkt: ${new Date(now).toLocaleTimeString('nl-NL')}`;
-          applyFilter();
-          syncHash();
-        } catch (err) {
-          statusEl.textContent = `Kon GitHub-lijst niet laden (${err.message}). Gebruik "Voorbeeld testen" of "Document versleutelen".`;
-        }
-      };
-
-      /* ======================================================================
          DOCUMENT OPENEN
          ====================================================================== */
       const resetReader = () => {
@@ -2180,8 +2130,6 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       const openDoc = async (fileName) => {
         const reqId = ++activeReqId;
         resetReader();
-        currentDemoPw = null;
-        currentVault = null;
         showView('reader');
 
         const f = allFiles.find((x) => x.path === fileName || x.name === fileName);
@@ -2341,7 +2289,55 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
         downloadFilesIndividually(selected);
       });
 
-      // Verweerder Stap 1: Verzoekcode maken
+      // Document versleutelen (1 wachtwoord)
+      encFile.addEventListener('change', async () => {
+        const f = encFile.files && encFile.files[0];
+        if (!f) return;
+        encFileName = /\.md$/i.test(f.name) ? f.name : `${f.name}.md`;
+        encText.value = await f.text();
+        encMsg.classList.add('ok');
+        encMsg.textContent = `Bestand "${f.name}" geladen.`;
+      });
+
+      encRunBtn.addEventListener('click', async () => {
+        const pw = encPw.value;
+        const raw = encText.value;
+        encMsg.classList.remove('ok');
+
+        if (pw.length < 6) {
+          encMsg.textContent = 'Kies een wachtwoord van minimaal 6 tekens.';
+          return;
+        }
+        if (!raw.trim()) {
+          encMsg.textContent = 'Laad een .md-bestand of plak eerst tekst.';
+          return;
+        }
+
+        encMsg.textContent = 'Versleutelen...';
+        try {
+          const prepared = (encPermPii.checked || encPermDocnums.checked)
+            ? applyRedaction(raw, {
+                redactPii: encPermPii.checked,
+                redactDocNums: encPermDocnums.checked,
+                extraTerms: optRedactExtra.value,
+                permanent: true
+              }).text
+            : raw;
+
+          lastEncryptedMd = await encryptDoc(prepared, pw, activeRole);
+          encOut.value = lastEncryptedMd;
+          encOutBox.hidden = false;
+          encMsg.classList.add('ok');
+          encMsg.textContent = 'Versleuteld! Klaar om te downloaden en naar GitHub te uploaden.';
+        } catch (err) {
+          encMsg.textContent = err.message;
+        }
+      });
+
+      encDownloadBtn.addEventListener('click', () => {
+        if (!lastEncryptedMd) return;
+        triggerBlobDownload(new Blob([lastEncryptedMd], { type: 'text/markdown;charset=utf-8' }), encFileName);
+      });
 
       encCopyBtn.addEventListener('click', () => {
         if (copySafe(lastEncryptedMd)) {
