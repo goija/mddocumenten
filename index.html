@@ -1028,6 +1028,7 @@
       const REPO = 'mddocumenten';
       const EXCLUDE = new Set(['README.md']);
       const CACHE_KEY = `gh_md_simple_${OWNER}_${REPO}`;
+      const VW_REQ_STORAGE_KEY = `gh_vw_pending_req_${OWNER}_${REPO}`;
       const CACHE_TTL = 5 * 60 * 1000;
       const PBKDF2_ITER = 200000;
 
@@ -1295,6 +1296,7 @@ $$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
         expiryTimer = null;
         activeSession = null;
         vwEphemeral = null;
+        try { sessionStorage.removeItem(VW_REQ_STORAGE_KEY); } catch (_) {}
         currentDemoPw = null;
         vwReqBox.hidden = true;
         vwSasBox.hidden = true;
@@ -1321,12 +1323,58 @@ $$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
       };
 
       const fromB64Url = (b64) => {
-        const clean = String(b64).trim().replace(/-/g, '+').replace(/_/g, '/');
+        const clean = String(b64).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
         const pad = clean.length % 4 ? '='.repeat(4 - (clean.length % 4)) : '';
         const bin = atob(clean + pad);
         const out = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
         return out;
+      };
+
+      const extractToken = (raw, prefix) => {
+        const compact = String(raw || '').replace(/\s+/g, '');
+        const re = new RegExp(`${prefix.replace('.', '\\.')}[A-Za-z0-9_-]+`);
+        const match = compact.match(re);
+        return match ? match[0] : '';
+      };
+
+      const savePendingVerweerderRequest = async (req) => {
+        try {
+          const privJwk = await crypto.subtle.exportKey('jwk', req.keyPair.privateKey);
+          sessionStorage.setItem(VW_REQ_STORAGE_KEY, JSON.stringify({
+            privJwk,
+            pub: req.pub,
+            nonce: req.nonce,
+            token: req.token
+          }));
+        } catch (_) {}
+      };
+
+      const restorePendingVerweerderRequest = async () => {
+        if (!hasCrypto()) return;
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(VW_REQ_STORAGE_KEY) || 'null');
+          if (!saved || !saved.privJwk || !saved.pub || !saved.nonce || !saved.token) return;
+          const privateKey = await crypto.subtle.importKey(
+            'jwk',
+            saved.privJwk,
+            { name: 'ECDH', namedCurve: 'P-256' },
+            true,
+            ['deriveBits']
+          );
+          vwEphemeral = {
+            keyPair: { privateKey },
+            pub: saved.pub,
+            nonce: saved.nonce,
+            token: saved.token
+          };
+          vwReqOut.value = saved.token;
+          vwReqBox.hidden = false;
+          vwReqMsg.classList.add('ok');
+          vwReqMsg.textContent = 'Je openstaande verzoekcode staat nog klaar.';
+        } catch (_) {
+          try { sessionStorage.removeItem(VW_REQ_STORAGE_KEY); } catch (__) {}
+        }
       };
 
       const derivePwKey = async (password, salt, iter = PBKDF2_ITER) => {
@@ -1420,7 +1468,7 @@ $$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
       const deriveHandshake = async (myPriv, peerPub, myPub, nonce, salt, isVerzoeker) => {
         const imported = await crypto.subtle.importKey(
           'jwk',
-          { kty: 'EC', crv: 'P-256', x: peerPub.x, y: peerPub.y, ext: true },
+          { kty: 'EC', crv: 'P-256', x: peerPub.x, y: peerPub.y },
           { name: 'ECDH', namedCurve: 'P-256' },
           false,
           []
@@ -1456,10 +1504,17 @@ $$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
       };
 
       const makeVerzoekerResponse = async (reqToken, password, ttlMin) => {
-        const clean = String(reqToken || '').trim();
-        if (!clean.startsWith('VZ-REQ.')) throw new Error('Ongeldige verzoekcode (moet beginnen met VZ-REQ.).');
-        const req = JSON.parse(dec.decode(fromB64Url(clean.slice(7))));
-        if (!req.pub || !req.nonce) throw new Error('Verzoekcode is incompleet.');
+        const clean = extractToken(reqToken, 'VZ-REQ.');
+        if (!clean) throw new Error('Ongeldige verzoekcode (moet beginnen met VZ-REQ.).');
+        let req;
+        try {
+          req = JSON.parse(dec.decode(fromB64Url(clean.slice(7))));
+        } catch (_) {
+          throw new Error('Verzoekcode is beschadigd of niet volledig gekopieerd.');
+        }
+        if (!req || !req.pub || !req.pub.x || !req.pub.y || !req.nonce) {
+          throw new Error('Verzoekcode is incompleet.');
+        }
 
         const { keyPair, pub } = await genEcdh();
         const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -1487,9 +1542,17 @@ $$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
 
       const acceptVerzoekerResponse = async (resToken, eph) => {
         if (!eph || !eph.keyPair) throw new Error('Klik eerst op "Maak verzoekcode" in Stap 1.');
-        const clean = String(resToken || '').trim();
-        if (!clean.startsWith('VZ-RES.')) throw new Error('Ongeldige toegangscode (moet beginnen met VZ-RES.).');
-        const res = JSON.parse(dec.decode(fromB64Url(clean.slice(7))));
+        const clean = extractToken(resToken, 'VZ-RES.');
+        if (!clean) throw new Error('Ongeldige toegangscode (moet beginnen met VZ-RES.).');
+        let res;
+        try {
+          res = JSON.parse(dec.decode(fromB64Url(clean.slice(7))));
+        } catch (_) {
+          throw new Error('Toegangscode is beschadigd of niet volledig gekopieerd.');
+        }
+        if (!res || !res.pub || !res.salt || !res.iv || !res.ct) {
+          throw new Error('Toegangscode is incompleet.');
+        }
         if (res.nonce !== eph.nonce) throw new Error('Deze toegangscode hoort niet bij jouw verzoekcode.');
 
         const { aesKey, sas } = await deriveHandshake(
@@ -1940,6 +2003,7 @@ $$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
         try {
           const req = await makeVerweerderRequest();
           vwEphemeral = req;
+          await savePendingVerweerderRequest(req);
           vwReqOut.value = req.token;
           vwReqBox.hidden = false;
           vwSasBox.hidden = true;
@@ -1952,6 +2016,7 @@ $$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
 
       vwResetBtn.addEventListener('click', () => {
         vwEphemeral = null;
+        try { sessionStorage.removeItem(VW_REQ_STORAGE_KEY); } catch (_) {}
         vwReqOut.value = '';
         vwReqBox.hidden = true;
         vwResIn.value = '';
@@ -1963,6 +2028,10 @@ $$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
         if (copySafe(vwReqOut.value)) {
           vwReqMsg.classList.add('ok');
           vwReqMsg.textContent = 'Verzoekcode gekopieerd!';
+        } else {
+          vwReqOut.focus();
+          vwReqOut.select();
+          vwReqMsg.textContent = 'Kopieer de geselecteerde code met Ctrl+C.';
         }
       });
 
@@ -1999,6 +2068,7 @@ $$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
           const { session, sas } = await acceptVerzoekerResponse(vwResIn.value, vwEphemeral);
           activeSession = session;
           vwEphemeral = null;
+          try { sessionStorage.removeItem(VW_REQ_STORAGE_KEY); } catch (_) {}
           startExpiryWatch();
           updateSessionBanner();
 
@@ -2138,6 +2208,7 @@ $$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
       // Start
       if (!hasCrypto()) cryptoWarning.hidden = false;
       setRole('Verzoeker');
+      restorePendingVerweerderRequest();
       loadFiles();
     })();
   </script>
