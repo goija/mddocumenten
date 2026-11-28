@@ -854,84 +854,36 @@
 
     <main>
       <!-- ====================================================================
-           1. DOCUMENTENOVERZICHT
-           ==================================================================== -->
-      <section id="view-docs" aria-label="Documentenoverzicht">
-        <div class="toolbar">
-          <input type="search" id="filter-input" class="search-input" placeholder="Zoek op bestandsnaam of zaak...">
-          <select id="case-filter" class="filter-select" aria-label="Filter op zaak">
-            <option value="">Alle zaken</option>
-          </select>
-          <select id="type-filter" class="filter-select" aria-label="Filter op bestandstype">
-            <option value="">Alle bestandstypen</option>
-          </select>
-          <button type="button" id="toggle-local-btn" class="btn-dark">+ Bestanden toevoegen</button>
-          <button type="button" id="refresh-btn">Vernieuwen</button>
-        </div>
-
-        <!-- Lokale bestanden (alle bestandstypen) toevoegen per zaak -->
-        <div id="local-add-box" class="card dark-border" hidden>
-          <h2>Meerdere documenten toevoegen aan een zaak (alle bestandstypen)</h2>
-          <p>
-            Selecteer een of meerdere bestanden van elk type (PDF, Word, Excel, afbeeldingen, MD, tekst, enz.) om ze per zaak te bundelen en als ZIP te downloaden.
-          </p>
-          <div class="form-row">
-            <div class="field">
-              <label for="local-case-name">Zaaknaam / Dossiernummer</label>
-              <input type="text" id="local-case-name" class="text-input" placeholder="bijv. Zaak 2026-01 Platteweg">
-            </div>
-            <div class="field">
-              <label for="local-files-input">Kies bestanden (alle typen toegestaan)</label>
-              <input type="file" id="local-files-input" class="text-input" multiple>
-            </div>
-          </div>
-          <div class="action-row">
-            <span id="local-add-msg" class="msg" aria-live="polite"></span>
-          </div>
-        </div>
-
-        <!-- Batch-downloader balk -->
-        <div id="batch-bar" class="batch-bar">
-          <div class="action-row">
-            <button type="button" id="select-all-btn" class="btn-small">Alles selecteren</button>
-            <button type="button" id="select-none-btn" class="btn-small">Niets selecteren</button>
-            <span id="selection-info" class="status" style="margin:0;">0 geselecteerd</span>
-          </div>
-          <div class="action-row">
-            <button type="button" id="download-zip-btn" class="btn-accent btn-small">Download selectie (.zip)</button>
-            <button type="button" id="download-single-btn" class="btn-dark btn-small">Download losse bestanden</button>
-          </div>
-        </div>
-
-        <p id="download-progress" class="msg ok" style="margin:0 0 0.75rem;" hidden aria-live="polite"></p>
-        <p id="status" class="status" aria-live="polite">Documenten ophalen uit GitHub...</p>
-
-        <div id="repo-links"></div>
-      </section>
-
-      <!-- ====================================================================
-           2. SIMPEL VERSLEUTELEN (1 WACHTWOORD)
+           2. VERSLEUTELEN PER ROL (VERZOEKER & VERWEERDER)
            ==================================================================== -->
       <section id="view-encrypt" hidden aria-label="Document versleutelen">
         <div class="card">
-          <h2 id="enc-heading">Document versleutelen (Verzoeker)</h2>
+          <h2 id="enc-heading">Document versleutelen (Verzoeker &amp; Verweerder)</h2>
           <p>
-            Kies een <code>.md</code>-bestand of plak tekst, en stel één wachtwoord in.
-            Je kunt hieronder ook kiezen of persoonsgegevens en documentnummers vóór het versleutelen al permanent zwart worden gemaakt.
+            Stel een eigen wachtwoord in voor <strong>Verzoeker</strong> en/of <strong>Verweerder</strong>.
+            Beide partijen kunnen het document dan uitsluitend met hun eigen rol en wachtwoord openen. Op GitHub is geen inhoud of rol zichtbaar.
           </p>
 
           <div class="form-row">
             <div class="field">
-              <label for="enc-pw">Wachtwoord (minimaal 6 tekens)</label>
+              <label for="enc-pw-verzoeker">Wachtwoord Verzoeker (min. 6 tekens)</label>
               <div class="pw-wrap">
-                <input type="password" id="enc-pw" class="text-input" placeholder="Kies een wachtwoord" autocomplete="new-password">
-                <button type="button" class="btn-small" data-toggle-pw="enc-pw">Toon</button>
+                <input type="password" id="enc-pw-verzoeker" class="text-input" placeholder="Eigen wachtwoord Verzoeker" autocomplete="new-password">
+                <button type="button" class="btn-small" data-toggle-pw="enc-pw-verzoeker">Toon</button>
               </div>
             </div>
             <div class="field">
-              <label for="enc-file">Laad .md-bestand (optioneel)</label>
-              <input type="file" id="enc-file" accept=".md,.txt,text/markdown,text/plain" class="text-input">
+              <label for="enc-pw-verweerder">Wachtwoord Verweerder (min. 6 tekens)</label>
+              <div class="pw-wrap">
+                <input type="password" id="enc-pw-verweerder" class="text-input" placeholder="Eigen wachtwoord Verweerder" autocomplete="new-password">
+                <button type="button" class="btn-small" data-toggle-pw="enc-pw-verweerder">Toon</button>
+              </div>
             </div>
+          </div>
+
+          <div class="field">
+            <label for="enc-file">Laad .md-bestand (optioneel)</label>
+            <input type="file" id="enc-file" accept=".md,.txt,text/markdown,text/plain" class="text-input">
           </div>
 
           <div class="field">
@@ -951,7 +903,7 @@
           </div>
 
           <div class="action-row">
-            <button type="button" id="enc-run-btn" class="btn-accent">Versleutel document</button>
+            <button type="button" id="enc-run-btn" class="btn-accent">Versleutel voor Verzoeker &amp; Verweerder</button>
             <span id="enc-msg" class="msg" aria-live="polite"></span>
           </div>
 
@@ -967,30 +919,30 @@
       </section>
 
       <!-- ====================================================================
-           2B. VOLLEDIGE INDEX.HTML VERSLEUTELEN (ANTI-SCRAPE / BRON ONZICHTBAAR)
+           2B. VOLLEDIGE INDEX.HTML VERSLEUTELEN (VERZOEKER & VERWEERDER)
            ==================================================================== -->
       <section id="view-lock-html" hidden aria-label="Volledige index.html versleutelen">
         <div class="card">
-          <h2>Volledige index.html versleutelen (Anti-Scrape &amp; Bron onzichtbaar)</h2>
+          <h2>Volledige index.html versleutelen (Verzoeker &amp; Verweerder)</h2>
           <p>
-            Hiermee versleutel je de <strong>complete HTML-, CSS- en JavaScript-code</strong> van deze pagina met
-            <code>AES-256-GCM</code> (<code>PBKDF2-SHA256</code>, 250.000 iteraties).
-            Op GitHub, voor scrapers en bij <em>Paginabron bekijken</em> (<code>Ctrl+U</code>) is alleen een onleesbare versleutelde bloktekst en een wachtwoordveld zichtbaar.
+            Versleutel de <strong>complete HTML-, CSS- en JavaScript-code</strong> met een eigen wachtwoord voor
+            <strong>Verzoeker</strong> en een eigen wachtwoord voor <strong>Verweerder</strong> (<code>AES-256-GCM</code>).
+            Elke partij logt in met de eigen rol en blijft daarna vergrendeld in die rol. Bij <em>Bron bekijken</em> (<code>Ctrl+U</code>) blijft alles onleesbaar.
           </p>
 
           <div class="form-row">
             <div class="field">
-              <label for="lock-html-pw">Hoofdwachtwoord voor toegang (minimaal 8 tekens)</label>
+              <label for="lock-html-pw-v">Wachtwoord Verzoeker (min. 8 tekens)</label>
               <div class="pw-wrap">
-                <input type="password" id="lock-html-pw" class="text-input" placeholder="Kies een sterk wachtwoord" autocomplete="new-password">
-                <button type="button" class="btn-small" data-toggle-pw="lock-html-pw">Toon</button>
+                <input type="password" id="lock-html-pw-v" class="text-input" placeholder="Toegangswachtwoord Verzoeker" autocomplete="new-password">
+                <button type="button" class="btn-small" data-toggle-pw="lock-html-pw-v">Toon</button>
               </div>
             </div>
             <div class="field">
-              <label for="lock-html-pw2">Bevestig hoofdwachtwoord</label>
+              <label for="lock-html-pw-w">Wachtwoord Verweerder (min. 8 tekens)</label>
               <div class="pw-wrap">
-                <input type="password" id="lock-html-pw2" class="text-input" placeholder="Herhaal wachtwoord" autocomplete="new-password">
-                <button type="button" class="btn-small" data-toggle-pw="lock-html-pw2">Toon</button>
+                <input type="password" id="lock-html-pw-w" class="text-input" placeholder="Toegangswachtwoord Verweerder" autocomplete="new-password">
+                <button type="button" class="btn-small" data-toggle-pw="lock-html-pw-w">Toon</button>
               </div>
             </div>
           </div>
@@ -1039,6 +991,14 @@
           <p id="lock-meta"></p>
 
           <form id="unlock-form" class="field" style="gap:0.75rem;">
+            <div class="field" id="unlock-role-wrap" hidden>
+              <label for="unlock-role">Openen als</label>
+              <select id="unlock-role" class="filter-select">
+                <option value="Verzoeker">Verzoeker</option>
+                <option value="Verweerder">Verweerder</option>
+              </select>
+            </div>
+
             <div class="field" id="unlock-ks-wrap" hidden>
               <label for="unlock-ks">Keystring (alleen voor oudere KS2-bestanden)</label>
               <input type="password" id="unlock-ks" class="text-input" placeholder="KS1...." autocomplete="off">
@@ -1147,7 +1107,8 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       const lastUpdatedEl = document.getElementById('last-updated');
 
       const encHeading = document.getElementById('enc-heading');
-      const encPw = document.getElementById('enc-pw');
+      const encPwVerzoeker = document.getElementById('enc-pw-verzoeker');
+      const encPwVerweerder = document.getElementById('enc-pw-verweerder');
       const encFile = document.getElementById('enc-file');
       const encText = document.getElementById('enc-text');
       const encPermPii = document.getElementById('enc-perm-pii');
@@ -1159,8 +1120,8 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       const encDownloadBtn = document.getElementById('enc-download-btn');
       const encCopyBtn = document.getElementById('enc-copy-btn');
 
-      const lockHtmlPw = document.getElementById('lock-html-pw');
-      const lockHtmlPw2 = document.getElementById('lock-html-pw2');
+      const lockHtmlPwV = document.getElementById('lock-html-pw-v');
+      const lockHtmlPwW = document.getElementById('lock-html-pw-w');
       const lockHtmlDeterrents = document.getElementById('lock-html-deterrents');
       const lockHtmlRunBtn = document.getElementById('lock-html-run-btn');
       const lockHtmlMsg = document.getElementById('lock-html-msg');
@@ -1177,6 +1138,8 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       const lockCard = document.getElementById('lock-card');
       const lockMeta = document.getElementById('lock-meta');
       const unlockForm = document.getElementById('unlock-form');
+      const unlockRoleWrap = document.getElementById('unlock-role-wrap');
+      const unlockRole = document.getElementById('unlock-role');
       const unlockKsWrap = document.getElementById('unlock-ks-wrap');
       const unlockKs = document.getElementById('unlock-ks');
       const unlockPw = document.getElementById('unlock-pw');
@@ -1725,11 +1688,7 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
           readerStatus.textContent = '';
           const vault = parseVaultBlock(text);
           if (vault) {
-            currentVault = vault;
-            lockCard.hidden = false;
-            unlockKsWrap.hidden = vault.type !== 'KS2';
-            const rol = vault.data.role ? ` (${vault.data.role})` : '';
-            lockMeta.textContent = `Bestand "${fileItem.name}"${rol} is beveiligd met een wachtwoord.`;
+            showVaultLockCard(fileItem.name, vault);
             renderActiveDocument();
           } else {
             currentRawMd = text;
@@ -1809,10 +1768,19 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       };
 
       const setRole = (role) => {
-        activeRole = role;
-        roleVerzoekerBtn.classList.toggle('active', role === 'Verzoeker');
-        roleVerweerderBtn.classList.toggle('active', role === 'Verweerder');
-        encHeading.textContent = `Document versleutelen (${role})`;
+        const lockedRole = window.__LOCKED_ROLE__;
+        const effectiveRole = (lockedRole === 'Verzoeker' || lockedRole === 'Verweerder') ? lockedRole : role;
+        activeRole = effectiveRole;
+        roleVerzoekerBtn.classList.toggle('active', effectiveRole === 'Verzoeker');
+        roleVerweerderBtn.classList.toggle('active', effectiveRole === 'Verweerder');
+
+        if (lockedRole) {
+          roleVerzoekerBtn.hidden = lockedRole !== 'Verzoeker';
+          roleVerweerderBtn.hidden = lockedRole !== 'Verweerder';
+          unlockRole.value = lockedRole;
+          unlockRole.disabled = true;
+        }
+        encHeading.textContent = `Document versleutelen (Verzoeker & Verweerder — actief: ${effectiveRole})`;
       };
 
       /* ======================================================================
@@ -1944,34 +1912,81 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
         );
       };
 
-      const encryptDoc = async (plainMd, password, role) => {
+      // Sleutel-enveloppe per rol (AES-256-GCM DEK verpakt met eigen wachtwoord)
+      const wrapDekForRole = async (dekBytes, password, iter = PBKDF2_ITER) => {
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const iv = crypto.getRandomValues(new Uint8Array(12));
-        const key = await deriveKey(password, salt, PBKDF2_ITER);
-        const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plainMd));
-
-        const payload = {
-          v: 3,
-          role,
-          iter: PBKDF2_ITER,
+        const kek = await deriveKey(password, salt, iter);
+        const wrapped = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, dekBytes);
+        return {
           salt: toB64Url(salt),
           iv: toB64Url(iv),
-          ct: toB64Url(ct)
+          w: toB64Url(wrapped)
+        };
+      };
+
+      const unwrapDekForRole = async (slot, password, iter = PBKDF2_ITER) => {
+        const kek = await deriveKey(password, fromB64Url(slot.salt), iter);
+        const dekBuf = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: fromB64Url(slot.iv) },
+          kek,
+          fromB64Url(slot.w)
+        );
+        return new Uint8Array(dekBuf);
+      };
+
+      const encryptDoc = async (plainMd, pwVerzoeker, pwVerweerder) => {
+        requireCrypto();
+        const dekBytes = crypto.getRandomValues(new Uint8Array(32));
+        const dekKey = await crypto.subtle.importKey('raw', dekBytes, { name: 'AES-GCM' }, false, ['encrypt']);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dekKey, enc.encode(plainMd));
+
+        const keys = {};
+        if (pwVerzoeker) keys.Verzoeker = await wrapDekForRole(dekBytes, pwVerzoeker, PBKDF2_ITER);
+        if (pwVerweerder) keys.Verweerder = await wrapDekForRole(dekBytes, pwVerweerder, PBKDF2_ITER);
+
+        const payload = {
+          v: 4,
+          iter: PBKDF2_ITER,
+          iv: toB64Url(iv),
+          ct: toB64Url(ct),
+          keys
         };
 
         return [
-          `# Versleuteld document (${role})`,
+          '# Versleuteld document',
           '',
-          '> Open dit bestand via `https://mddocumenten.vercel.app/` met het wachtwoord.',
+          '> Open dit bestand via `https://mddocumenten.vercel.app/` met de eigen rol (Verzoeker of Verweerder) en wachtwoord.',
           '',
-          '<!-- MDDOC-V3-START',
+          '<!-- MDDOC-V4-START',
           JSON.stringify(payload),
-          'MDDOC-V3-END -->',
+          'MDDOC-V4-END -->',
           ''
         ].join('\n');
       };
 
-      const decryptDoc = async (vault, password, ks) => {
+      const decryptDoc = async (vault, password, ks, roleChoice) => {
+        if (vault.type === 'V4') {
+          const iter = Number(vault.data.iter) || PBKDF2_ITER;
+          const slot = vault.data.keys && vault.data.keys[roleChoice];
+          if (!slot) {
+            throw new Error(`Dit document heeft geen toegangssleutel voor ${roleChoice}.`);
+          }
+          try {
+            const dekBytes = await unwrapDekForRole(slot, password, iter);
+            const dekKey = await crypto.subtle.importKey('raw', dekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+            const buf = await crypto.subtle.decrypt(
+              { name: 'AES-GCM', iv: fromB64Url(vault.data.iv) },
+              dekKey,
+              fromB64Url(vault.data.ct)
+            );
+            return dec.decode(buf);
+          } catch (_) {
+            throw new Error(`Onjuist wachtwoord voor ${roleChoice}.`);
+          }
+        }
+
         const secret = vault.type === 'KS2'
           ? `${password}::${String(ks || '').trim()}`
           : password;
@@ -1990,6 +2005,13 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       };
 
       const parseVaultBlock = (mdText) => {
+        const m4 = mdText.match(/<!--\s*MDDOC-V4-START\s*([\s\S]*?)\s*MDDOC-V4-END\s*-->/);
+        if (m4) {
+          try {
+            const obj = JSON.parse(m4[1].trim());
+            if (obj && obj.keys && obj.iv && obj.ct) return { type: 'V4', data: obj };
+          } catch (_) {}
+        }
         const m3 = mdText.match(/<!--\s*MDDOC-V3-START\s*([\s\S]*?)\s*MDDOC-V3-END\s*-->/);
         if (m3) {
           try {
@@ -2029,65 +2051,36 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
         const progClone = clone.querySelector('#download-progress');
         if (progClone) { progClone.textContent = ''; progClone.hidden = true; }
 
-        // Zet alle formuliervelden leeg (nooit wachtwoorden of outputs mee-versleutelen)
-        clone.querySelectorAll('input[type="text"], input[type="password"], input[type="search"], textarea').forEach((el) => {
-          el.value = '';
-          el.removeAttribute('value');
-          if (el.tagName === 'TEXTAREA') el.textContent = '';
-        });
-
-        // Verberg tijdelijke schermen en zet overzicht actief
-        ['view-encrypt', 'view-lock-html', 'view-reader', 'enc-out-box', 'lock-html-out-box', 'lock-card', 'local-add-box'].forEach((id) => {
-          const el = clone.querySelector(`#${id}`);
-          if (el) el.hidden = true;
-        });
-        const docsClone = clone.querySelector('#view-docs');
-        if (docsClone) docsClone.hidden = false;
-
-        // Optioneel: voeg anti-inspect/bron-sneltoets blokkade toe aan de ontsleutelde pagina
-        if (includeDeterrents && !clone.querySelector('#anti-inspect-guard')) {
-          const guardScript = document.createElement('script');
-          guardScript.id = 'anti-inspect-guard';
-          guardScript.textContent = `(() => {
-            document.addEventListener('contextmenu', (e) => {
-              if (!e.target.closest('input, textarea')) e.preventDefault();
-            });
-            document.addEventListener('keydown', (e) => {
-              const k = (e.key || '').toLowerCase();
-              const ctrl = e.ctrlKey || e.metaKey;
-              if (k === 'f12' || (ctrl && k === 'u') || (ctrl && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
-                e.preventDefault();
-              }
-            });
-          })();`;
-          const headEl = clone.querySelector('head');
-          if (headEl) headEl.appendChild(guardScript);
-        }
-
-        return '<!DOCTYPE html>\n' + clone.outerHTML;
-      };
-
-      const buildEncryptedIndexHtml = async (masterPassword, includeDeterrents) => {
+      const buildEncryptedIndexHtml = async (pwVerzoeker, pwVerweerder, includeDeterrents) => {
         requireCrypto();
         const iter = 250000;
         const cleanHtml = buildCleanIndexSnapshot(includeDeterrents);
-        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const dekBytes = crypto.getRandomValues(new Uint8Array(32));
+        const dekKey = await crypto.subtle.importKey('raw', dekBytes, { name: 'AES-GCM' }, false, ['encrypt']);
         const iv = crypto.getRandomValues(new Uint8Array(12));
-        const key = await deriveKey(masterPassword, salt, iter);
-        const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(cleanHtml));
+        const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dekKey, enc.encode(cleanHtml));
+
+        const keys = {};
+        if (pwVerzoeker) keys.Verzoeker = await wrapDekForRole(dekBytes, pwVerzoeker, iter);
+        if (pwVerweerder) keys.Verweerder = await wrapDekForRole(dekBytes, pwVerweerder, iter);
 
         const payloadJson = JSON.stringify({
-          v: 1,
+          v: 2,
           iter,
-          salt: toB64Url(salt),
           iv: toB64Url(iv),
-          ct: toB64Url(ctBuf)
+          ct: toB64Url(ctBuf),
+          keys
         });
 
         const deterrentBlock = includeDeterrents
-          ? `document.addEventListener('contextmenu',function(e){if(!e.target.closest('input'))e.preventDefault();});
+          ? `document.addEventListener('contextmenu',function(e){if(!e.target.closest('input,select'))e.preventDefault();});
     document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(k==='f12'||(c&&k==='u')||(c&&e.shiftKey&&(k==='i'||k==='j'||k==='c')))e.preventDefault();});`
           : '';
+
+        const roleOptionsHtml = [
+          pwVerzoeker ? '<option value="Verzoeker">Verzoeker</option>' : '',
+          pwVerweerder ? '<option value="Verweerder">Verweerder</option>' : ''
+        ].join('');
 
         return `<!DOCTYPE html>
 <html lang="nl">
@@ -2103,8 +2096,9 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
     h1{margin:0;font-size:1.3rem}
     p{margin:0;font-size:.86rem;color:#555555}
     form{display:flex;flex-direction:column;gap:.75rem}
-    input{width:100%;padding:.65rem .8rem;font-size:.95rem;border:1.5px solid #dcdcdc;border-radius:8px;background:#ffffff;color:#111111}
-    input:focus{outline:2px solid #A31C1C;border-color:#A31C1C}
+    label{font-size:.84rem;font-weight:700}
+    select,input{width:100%;padding:.65rem .8rem;font-size:.95rem;border:1.5px solid #dcdcdc;border-radius:8px;background:#ffffff;color:#111111}
+    select:focus,input:focus{outline:2px solid #A31C1C;border-color:#A31C1C}
     button{padding:.65rem 1rem;font-size:.92rem;font-weight:700;background:#A31C1C;color:#ffffff;border:none;border-radius:8px;cursor:pointer}
     button:hover{background:#7d1414}
     .err{font-size:.84rem;font-weight:600;color:#A31C1C;min-height:1.2em}
@@ -2112,10 +2106,13 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
 </head>
 <body>
   <main class="gate">
-    <h1>Beveiligde omgeving</h1>
-    <p>De volledige inhoud van deze pagina is versleuteld. Voer het wachtwoord in om te openen.</p>
+    <h1>Beveiligde toegang</h1>
+    <p>Kies uw rol (Verzoeker of Verweerder) en voer uw eigen wachtwoord in om de versleutelde omgeving te openen.</p>
     <form id="f" autocomplete="off">
-      <input id="p" type="password" placeholder="Wachtwoord" required autofocus>
+      <label for="r">Rol</label>
+      <select id="r">${roleOptionsHtml}</select>
+      <label for="p">Wachtwoord</label>
+      <input id="p" type="password" placeholder="Eigen wachtwoord" required autofocus>
       <button type="submit">Ontsleutel pagina</button>
       <div id="e" class="err" aria-live="polite"></div>
     </form>
@@ -2125,31 +2122,56 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
     'use strict';
     ${deterrentBlock}
     var PAYLOAD=${payloadJson};
-    var f=document.getElementById('f'),p=document.getElementById('p'),e=document.getElementById('e');
+    var f=document.getElementById('f'),r=document.getElementById('r'),p=document.getElementById('p'),e=document.getElementById('e');
     function fromB64(s){var c=s.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';var b=atob(c),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
     f.addEventListener('submit',async function(ev){
       ev.preventDefault();
       if(!window.crypto||!window.crypto.subtle){e.textContent='Open deze pagina via HTTPS om te ontsleutelen.';return;}
-      var pw=p.value;
+      var role=r.value,pw=p.value,slot=PAYLOAD.keys&&PAYLOAD.keys[role];
+      if(!slot){e.textContent='Geen toegangssleutel voor '+role+'.';return;}
       e.textContent='Ontsleutelen...';
       try{
         var te=new TextEncoder(),td=new TextDecoder();
         var base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);
-        var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:fromB64(PAYLOAD.salt),iterations:PAYLOAD.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-        var buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(PAYLOAD.iv)},key,fromB64(PAYLOAD.ct));
-        var html=td.decode(buf);
+        var kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt:fromB64(slot.salt),iterations:PAYLOAD.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+        var dekBuf=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(slot.iv)},kek,fromB64(slot.w));
+        var dekKey=await crypto.subtle.importKey('raw',dekBuf,{name:'AES-GCM'},false,['decrypt']);
+        var buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(PAYLOAD.iv)},dekKey,fromB64(PAYLOAD.ct));
+        var html=td.decode(buf).replace('<head>','<head><script>window.__LOCKED_ROLE__='+JSON.stringify(role)+';<\\/script>');
         p.value='';
         document.open();
         document.write(html);
         document.close();
       }catch(_){
-        e.textContent='Onjuist wachtwoord.';
+        e.textContent='Onjuist wachtwoord voor '+role+'.';
       }
     });
   })();
   <\/script>
 </body>
 </html>`;
+      };
+
+      const renderLatex = (rawLatex) => {
+        let s = escapeHtml(String(rawLatex || '').trim());
+        s = s.replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^}]*)\}/g, '<span style="font-style:normal;">$1</span>');
+        s = s.replace(/\\pmod\{([^}]*)\}/g, ' <span style="font-style:normal;">(mod $1)</span>');
+        const fracRe = /\\frac\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g;
+        s = s.replace(fracRe, '<span class="math-frac"><span class="math-frac-num">$1</span><span class="math-frac-den">$2</span></span>');
+        s = s.replace(/\\sqrt\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '√($1)');
+        [
+          [/\\sum/g, '<span class="math-op-big">∑</span>'],
+          [/\\prod/g, '<span class="math-op-big">∏</span>'],
+          [/\\int/g, '<span class="math-op-big">∫</span>'],
+          [/\\ge|\\geq/g, ' ≥ '], [/\\le|\\leq/g, ' ≤ '], [/\\neq|\\ne/g, ' ≠ '],
+          [/\\approx/g, ' ≈ '], [/\\equiv/g, ' ≡ '], [/\\times/g, ' × '],
+          [/\\cdot/g, ' · '], [/\\pm/g, ' ± '], [/\\infty/g, '∞'],
+          [/\\alpha/g, 'α'], [/\\beta/g, 'β'], [/\\gamma/g, 'γ'], [/\\Delta/g, 'Δ'],
+          [/\\pi/g, 'π'], [/\\Psi/g, 'Ψ'], [/\\Phi/g, 'Φ'], [/\{,\}/g, ',']
+        ].forEach(([re, rep]) => { s = s.replace(re, rep); });
+        s = s.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+        s = s.replace(/_([A-Za-z0-9])/g, '<sub>$1</sub>').replace(/\^([A-Za-z0-9])/g, '<sup>$1</sup>');
+        return s;
       };
 
       const renderInline = (text, mathStore) => {
@@ -2306,11 +2328,28 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
         currentLatex = [];
         copyLatexBtn.hidden = true;
         lockCard.hidden = true;
+        unlockRoleWrap.hidden = true;
         unlockKsWrap.hidden = true;
         unlockMsg.textContent = '';
         unlockPw.value = '';
         unlockKs.value = '';
         readerContent.textContent = '';
+      };
+
+      const showVaultLockCard = (fileName, vault) => {
+        currentVault = vault;
+        lockCard.hidden = false;
+        unlockKsWrap.hidden = vault.type !== 'KS2';
+        unlockRoleWrap.hidden = vault.type !== 'V4';
+
+        if (vault.type === 'V4') {
+          const roles = Object.keys(vault.data.keys || {});
+          unlockRole.value = roles.includes(activeRole) ? activeRole : (roles[0] || 'Verzoeker');
+          lockMeta.textContent = `Bestand "${fileName}" is apart versleuteld voor: ${roles.join(' & ')}.`;
+        } else {
+          const rol = vault.data.role ? ` (${vault.data.role})` : '';
+          lockMeta.textContent = `Bestand "${fileName}"${rol} is beveiligd met een wachtwoord.`;
+        }
       };
 
       const openDoc = async (fileName) => {
@@ -2342,11 +2381,7 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
           readerStatus.textContent = '';
           const vault = parseVaultBlock(text);
           if (vault) {
-            currentVault = vault;
-            lockCard.hidden = false;
-            unlockKsWrap.hidden = vault.type !== 'KS2';
-            const rol = vault.data.role ? ` (${vault.data.role})` : '';
-            lockMeta.textContent = `Bestand "${fileName}"${rol} is beveiligd met een wachtwoord.`;
+            showVaultLockCard(fileName, vault);
             renderActiveDocument();
           } else {
             currentRawMd = text;
@@ -2467,16 +2502,7 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
 
       downloadZipBtn.addEventListener('click', () => {
         const selected = getCombinedFiles().filter((f) => selectedKeys.has(f.key));
-        const zipName = caseFilter.value || 'geselecteerde_documenten';
-        downloadFilesAsZip(selected, zipName);
-      });
-
-      downloadSingleBtn.addEventListener('click', () => {
-        const selected = getCombinedFiles().filter((f) => selectedKeys.has(f.key));
-        downloadFilesIndividually(selected);
-      });
-
-      // Document versleutelen (1 wachtwoord)
+      // Document versleutelen (aparte sleutels voor Verzoeker en/of Verweerder)
       encFile.addEventListener('change', async () => {
         const f = encFile.files && encFile.files[0];
         if (!f) return;
@@ -2487,12 +2513,17 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       });
 
       encRunBtn.addEventListener('click', async () => {
-        const pw = encPw.value;
+        const pwV = encPwVerzoeker.value;
+        const pwW = encPwVerweerder.value;
         const raw = encText.value;
         encMsg.classList.remove('ok');
 
-        if (pw.length < 6) {
-          encMsg.textContent = 'Kies een wachtwoord van minimaal 6 tekens.';
+        if (!pwV && !pwW) {
+          encMsg.textContent = 'Vul minstens één wachtwoord in (voor Verzoeker en/of Verweerder).';
+          return;
+        }
+        if ((pwV && pwV.length < 6) || (pwW && pwW.length < 6)) {
+          encMsg.textContent = 'Elk ingevuld wachtwoord moet minimaal 6 tekens zijn.';
           return;
         }
         if (!raw.trim()) {
@@ -2500,7 +2531,7 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
           return;
         }
 
-        encMsg.textContent = 'Versleutelen...';
+        encMsg.textContent = 'Versleutelen voor Verzoeker & Verweerder...';
         try {
           const prepared = (encPermPii.checked || encPermDocnums.checked)
             ? applyRedaction(raw, {
@@ -2511,11 +2542,14 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
               }).text
             : raw;
 
-          lastEncryptedMd = await encryptDoc(prepared, pw, activeRole);
+          lastEncryptedMd = await encryptDoc(prepared, pwV, pwW);
           encOut.value = lastEncryptedMd;
           encOutBox.hidden = false;
+          encPwVerzoeker.value = '';
+          encPwVerweerder.value = '';
+          const rollen = [pwV ? 'Verzoeker' : '', pwW ? 'Verweerder' : ''].filter(Boolean).join(' & ');
           encMsg.classList.add('ok');
-          encMsg.textContent = 'Versleuteld! Klaar om te downloaden en naar GitHub te uploaden.';
+          encMsg.textContent = `Versleuteld voor ${rollen}! Klaar om te downloaden en naar GitHub te uploaden.`;
         } catch (err) {
           encMsg.textContent = err.message;
         }
@@ -2533,32 +2567,33 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
         }
       });
 
-      // Volledige index.html versleutelen (Anti-Scrape)
+      // Volledige index.html versleutelen (aparte wachtwoorden voor Verzoeker en Verweerder)
       lockHtmlRunBtn.addEventListener('click', async () => {
-        const pw = lockHtmlPw.value;
-        const pw2 = lockHtmlPw2.value;
+        const pwV = lockHtmlPwV.value;
+        const pwW = lockHtmlPwW.value;
         lockHtmlMsg.classList.remove('ok');
 
-        if (pw.length < 8) {
-          lockHtmlMsg.textContent = 'Kies een hoofdwachtwoord van minimaal 8 tekens.';
+        if (!pwV && !pwW) {
+          lockHtmlMsg.textContent = 'Vul een wachtwoord in voor Verzoeker en/of Verweerder.';
           return;
         }
-        if (pw !== pw2) {
-          lockHtmlMsg.textContent = 'De twee wachtwoorden komen niet overeen.';
+        if ((pwV && pwV.length < 8) || (pwW && pwW.length < 8)) {
+          lockHtmlMsg.textContent = 'Elk ingevuld toegangswachtwoord moet minimaal 8 tekens zijn.';
           return;
         }
 
         lockHtmlMsg.textContent = 'Volledige HTML-code versleutelen (AES-256-GCM)...';
         try {
-          lastEncryptedHtml = await buildEncryptedIndexHtml(pw, lockHtmlDeterrents.checked);
+          lastEncryptedHtml = await buildEncryptedIndexHtml(pwV, pwW, lockHtmlDeterrents.checked);
           lockHtmlOut.value = lastEncryptedHtml;
           lockHtmlOutBox.hidden = false;
-          lockHtmlPw.value = '';
-          lockHtmlPw2.value = '';
+          lockHtmlPwV.value = '';
+          lockHtmlPwW.value = '';
 
           triggerBlobDownload(new Blob([lastEncryptedHtml], { type: 'text/html;charset=utf-8' }), 'index.html');
+          const rollen = [pwV ? 'Verzoeker' : '', pwW ? 'Verweerder' : ''].filter(Boolean).join(' & ');
           lockHtmlMsg.classList.add('ok');
-          lockHtmlMsg.textContent = 'Versleutelde index.html gedownload! Upload dit bestand naar GitHub/Vercel.';
+          lockHtmlMsg.textContent = `Versleutelde index.html voor ${rollen} gedownload! Upload dit bestand naar GitHub/Vercel.`;
         } catch (err) {
           lockHtmlMsg.textContent = err.message;
         }
@@ -2583,7 +2618,7 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
         unlockMsg.classList.remove('ok');
         unlockMsg.textContent = 'Openen...';
         try {
-          const text = await decryptDoc(currentVault, unlockPw.value, unlockKs.value);
+          const text = await decryptDoc(currentVault, unlockPw.value, unlockKs.value, unlockRole.value);
           lockCard.hidden = true;
           unlockPw.value = '';
           unlockKs.value = '';
@@ -2629,7 +2664,7 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
 
       // Start
       if (!hasCrypto()) cryptoWarning.hidden = false;
-      setRole('Verzoeker');
+      setRole(window.__LOCKED_ROLE__ || 'Verzoeker');
       renderActiveDocument();
       loadFiles();
     })();
