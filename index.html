@@ -3,1902 +3,222 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MD Documenten — Versleuteld Archief (goija/mddocumenten)</title>
+  <title>MD Documenten — Gescheiden Verzoeker &amp; Verweerder</title>
   <style>
     :root {
       --bg: #ffffff;
       --surface: #fafafa;
       --text: #111111;
       --muted: #555555;
-      --accent: #A31C1C;
-      --accent-hover: #7d1414;
-      --accent-soft: #fdf2f2;
+      --accent-v: #1B365D; /* Blauw voor Verzoeker */
+      --accent-w: #A31C1C; /* Rood voor Verweerder */
       --border: #dcdcdc;
-      --ok-bg: #f1f8f4;
-      --ok-border: #1e6b3b;
-      --ok-text: #14532d;
-      --warn-bg: #fffbeb;
-      --warn-border: #b45309;
-      --warn-text: #78350f;
       --base-font: 19px;
       --radius: 8px;
     }
 
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      font-size: var(--base-font);
-    }
-
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: var(--base-font); }
     body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
     }
-
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 1.75rem 1.25rem 3.5rem;
-    }
-
+    .container { max-width: 920px; margin: 0 auto; padding: 2rem 1.25rem 3.5rem; }
+    
     header {
-      border-bottom: 3px solid var(--accent);
-      padding-bottom: 1.1rem;
+      border-bottom: 3px solid var(--text);
+      padding-bottom: 1rem;
       margin-bottom: 1.5rem;
       display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-    }
-
-    .header-top {
-      display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.85rem;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.55rem;
-      line-height: 1.22;
-      color: var(--text);
-      letter-spacing: -0.01em;
-    }
-
-    header p {
-      margin: 0.35rem 0 0;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .font-controls {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-      flex-shrink: 0;
-    }
-
-    /* ROL-SCHAKELAAR & MENUBAR */
-    .role-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0.65rem 0.9rem;
-    }
-
-    .role-toggles {
-      display: inline-flex;
-      gap: 0.35rem;
-    }
-
-    .role-btn {
-      padding: 0.35rem 0.75rem;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border-radius: 6px;
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .role-btn.actief {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .nav-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    /* ZWARTLAK-KEUZEBALK */
-    .redact-toolbar {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0.85rem 1rem;
-      margin-bottom: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-
-    .redact-toolbar-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .redact-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.25rem;
-      align-items: center;
-    }
-
-    /* Knoppen & links */
-    button,
-    .btn-link {
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 0.45rem 0.75rem;
-      background: var(--bg);
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem;
-      line-height: 1.2;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover,
-    button:focus-visible,
-    .btn-link:hover,
-    .btn-link:focus-visible {
-      border-color: var(--accent);
-      color: var(--accent);
-      outline: 2px solid transparent;
-    }
-
-    button:focus-visible,
-    .btn-link:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .btn-accent {
-      background-color: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .btn-accent:hover,
-    .btn-accent:focus-visible {
-      background-color: var(--accent-hover);
-      border-color: var(--accent-hover);
-      color: #ffffff;
-    }
-
-    .btn-dark {
-      background-color: #111111;
-      color: #ffffff;
-      border-color: #111111;
-    }
-
-    .btn-dark:hover,
-    .btn-dark:focus-visible {
-      background-color: #2e2e2e;
-      border-color: #2e2e2e;
-      color: #ffffff;
-    }
-
-    .btn-small {
-      font-size: 0.72rem;
-      padding: 0.28rem 0.58rem;
-    }
-
-    .btn-active {
-      border-color: var(--accent);
-      background-color: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* Waarschuwings- en statusbalken */
-    .banner {
-      padding: 0.85rem 1rem;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      background-color: var(--surface);
-      font-size: 0.84rem;
-      margin-bottom: 1.1rem;
-    }
-
-    .banner-warn {
-      background-color: var(--warn-bg);
-      border-color: #f3d7a0;
-      border-left-color: var(--warn-border);
-      color: var(--warn-text);
-    }
-
-    .banner-ok {
-      background-color: var(--ok-bg);
-      border-color: #b7dfc6;
-      border-left-color: var(--ok-border);
-      color: var(--ok-text);
-    }
-
-    .banner-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.65rem;
-    }
-
-    /* Formulieren & invoervelden */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-bottom: 1rem;
-      align-items: center;
-    }
-
-    .search-input,
-    .text-input,
-    .text-area,
-    .filter-select {
-      font-family: inherit;
-      font-size: 0.86rem;
-      padding: 0.52rem 0.75rem;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--text);
-      background: var(--bg);
-    }
-
-    .search-input {
-      flex: 1 1 220px;
-    }
-
-    .filter-select {
-      cursor: pointer;
-    }
-
-    .text-input {
-      width: 100%;
-    }
-
-    .text-area {
-      width: 100%;
-      min-height: 140px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem;
-      resize: vertical;
-      line-height: 1.45;
-    }
-
-    .search-input:focus,
-    .text-input:focus,
-    .text-area:focus,
-    .filter-select:focus {
-      outline: 2px solid var(--accent);
-      border-color: var(--accent);
-    }
-
-    .pw-wrap {
-      display: flex;
-      gap: 0.4rem;
-      align-items: center;
-    }
-
-    .pw-wrap .text-input {
-      flex: 1 1 auto;
-    }
-
-    .status {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin: 0 0 0.9rem;
-    }
-
-    .msg {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .msg.ok {
-      color: var(--ok-text);
-    }
-
-    /* Kaarten & Dossier-downloader */
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 1.15rem 1.25rem;
-      margin-bottom: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-    }
-
-    .card h2 {
-      margin: 0;
-      font-size: 1.12rem;
-      color: var(--text);
-    }
-
-    .card p {
-      margin: 0;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 0.8rem;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-      font-size: 0.82rem;
-    }
-
-    .field label {
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .checkbox-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.83rem;
-      cursor: pointer;
-      color: var(--text);
-      user-select: none;
-    }
-
-    .checkbox-label input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem;
-      align-items: center;
-    }
-
-    .batch-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0.75rem 1rem;
-      margin-bottom: 1rem;
-    }
-
-    /* Zaken-accordions & Documentenlijst */
-    .case-group {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 0.9rem;
-      background: var(--bg);
-      overflow: hidden;
-    }
-
-    .case-header {
-      background: var(--surface);
-      padding: 0.75rem 1rem;
-      display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      user-select: none;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    header p { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--muted); }
+
+    .role-chooser {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
     }
 
-    .case-header:hover {
-      background: #f2f2f2;
-    }
-
-    .case-title {
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: var(--text);
+    .role-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      flex-direction: column;
+      gap: 1rem;
+      text-align: center;
     }
+    .role-card.verzoeker { border-top: 6px solid var(--accent-v); }
+    .role-card.verweerder { border-top: 6px solid var(--accent-w); }
+    .role-card h2 { margin: 0; font-size: 1.3rem; }
+    .role-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
 
-    .doc-list-inner {
-      list-style: none;
-      margin: 0;
-      padding: 0;
+    button {
+      font-family: inherit; font-size: 0.9rem; font-weight: 700;
+      padding: 0.65rem 1.2rem; border-radius: var(--radius); cursor: pointer;
+      border: 1.5px solid var(--text); background: var(--bg); color: var(--text);
     }
+    button:hover { opacity: 0.9; }
 
-    .doc-item-row {
+    .btn-verzoeker { background: var(--accent-v); color: #fff; border-color: var(--accent-v); }
+    .btn-verweerder { background: var(--accent-w); color: #fff; border-color: var(--accent-w); }
+
+    .interface-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-top: 1rem;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--border);
-      transition: background-color 0.15s ease;
+      flex-direction: column;
+      gap: 1rem;
     }
 
-    .doc-item-row:last-child {
-      border-bottom: none;
+    .toolbar { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+    .search-input, .text-input {
+      font-family: inherit; font-size: 0.9rem; padding: 0.5rem 0.75rem;
+      border: 1.5px solid var(--border); border-radius: var(--radius); width: 100%;
     }
+    .search-input { flex: 1; }
 
-    .doc-item-row:hover {
-      background-color: var(--surface);
+    .doc-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+    .doc-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.85rem 0.5rem; border-bottom: 1px solid var(--border);
     }
-
-    .doc-main-info {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex: 1 1 220px;
-    }
-
-    .doc-title-link {
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .doc-title-link:hover {
-      color: var(--accent);
-      text-decoration: underline;
-    }
-
-    .doc-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem;
-      flex-shrink: 0;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 0.16rem 0.46rem;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: 0.68rem;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-    }
-
-    .badge-md { background: #efefef; color: var(--text); border: 1px solid var(--border); }
-    .badge-pdf { background: #fce8e6; color: var(--accent); border: 1px solid #f5c2bc; }
-    .badge-other { background: #e8f0fe; color: #1967d2; border: 1px solid #d2e3fc; }
-
-    /* Lezer & Zwartgelakte PII / Docnums */
-    .reader-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.65rem;
-      padding-bottom: 0.85rem;
-      margin-bottom: 1.1rem;
-      border-bottom: 1px solid var(--border);
-    }
+    .doc-item:hover { background: #f0f0f0; }
 
     .redacted {
-      display: inline-block;
-      background-color: #000000;
-      color: #000000;
-      border-radius: 2px;
-      padding: 0 0.25em;
-      line-height: 1.25;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      background: #000; color: #000; user-select: none; padding: 0 0.25em; border-radius: 2px;
     }
-
-    .md-content {
-      font-size: 1rem;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
-
-    .md-content h1, .md-content h2, .md-content h3 {
-      color: var(--text);
-      line-height: 1.3;
-      margin-top: 1.5rem;
-      margin-bottom: 0.6rem;
-    }
-
-    .md-content h1 { font-size: 1.5rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.35rem; margin-top: 0; }
-    .md-content h2 { font-size: 1.22rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
-    .md-content p { margin: 0 0 1rem; }
-    .md-content a { color: var(--accent); }
-    .md-content blockquote {
-      margin: 1rem 0;
-      padding: 0.65rem 1rem;
-      border-left: 4px solid var(--accent);
-      background-color: var(--surface);
-      color: var(--muted);
-    }
-    .md-content pre {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0.85rem 1rem;
-      overflow-x: auto;
-      font-size: 0.82rem;
-    }
-    .md-content code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      background-color: var(--surface);
-      padding: 0.1rem 0.3rem;
-      border-radius: 3px;
-      font-size: 0.86em;
-    }
-    .md-content table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-      margin: 1rem 0;
-    }
-    .md-content th, .md-content td {
-      border: 1px solid var(--border);
-      padding: 0.5rem 0.7rem;
-      text-align: left;
-    }
-    .md-content th { background-color: var(--surface); font-weight: 700; }
-
-    /* LaTeX weergave */
-    .math-block-wrap {
-      margin: 1.1rem 0;
-      padding: 0.9rem 1rem;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: var(--radius);
-    }
-    .math-block-rendered {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.15rem;
-      text-align: center;
-      padding: 0.45rem 0.25rem;
-      overflow-x: auto;
-    }
-    .math-frac {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      vertical-align: middle;
-      margin: 0 0.2em;
-      font-size: 0.92em;
-    }
-    .math-frac-num { border-bottom: 1.5px solid var(--text); padding: 0 0.25em 0.1em; }
-    .math-frac-den { padding: 0.1em 0.25em 0; }
-    .math-op-big { font-size: 1.35em; vertical-align: -0.1em; }
-
-    /* Tijdcode-statusbalk & Logboek */
-    .tc-live-bar {
-      background-color: var(--ok-bg);
-      border: 1.5px solid var(--ok-border);
-      border-left: 5px solid var(--ok-border);
-      color: var(--ok-text);
-      border-radius: var(--radius);
-      padding: 0.75rem 1rem;
-      margin-bottom: 1rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.65rem;
-      font-size: 0.84rem;
-    }
-    .tc-live-bar.expired {
-      background-color: var(--accent-soft);
-      border-color: var(--accent);
-      border-left-color: var(--accent);
-      color: var(--accent);
-    }
-    .countdown-pill {
-      display: inline-block;
-      padding: 0.22rem 0.6rem;
-      border-radius: 6px;
-      background: #111111;
-      color: #ffffff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-    .tc-live-bar.expired .countdown-pill { background: var(--accent); }
-
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
-    .badge-exp { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
-
-    .log-table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg);
-    }
-    .log-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.78rem;
-    }
-    .log-table th, .log-table td {
-      border-bottom: 1px solid var(--border);
-      padding: 0.5rem 0.65rem;
-      text-align: left;
-      vertical-align: top;
-    }
-    .log-table th { background: var(--surface); font-weight: 700; white-space: nowrap; }
-    .mono-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.76rem;
-      word-break: break-all;
-    }
-
-    footer {
-      margin-top: 2.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.8rem;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-    footer a { color: var(--accent); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    footer { margin-top: 3rem; font-size: 0.8rem; color: var(--muted); text-align: center; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="header-top">
-        <div>
-          <h1>MD Documenten — Versleuteld Archief</h1>
-          <p>goija/mddocumenten &middot; Dossier-downloader, Tijdcodes, Rollen &amp; Zwartlakken</p>
-        </div>
-        <div class="font-controls" aria-label="Tekstgrootte aanpassen">
-          <button type="button" id="font-dec" aria-label="Kleiner lettertype">A-</button>
-          <button type="button" id="font-reset" aria-label="Standaard lettertype">A</button>
-          <button type="button" id="font-inc" aria-label="Groter lettertype">A+</button>
-        </div>
+      <div>
+        <h1>MD Documenten — Gescheiden Systeem</h1>
+        <p>Onafhankelijke interfaces voor Verzoeker en Verweerder</p>
       </div>
-
-      <!-- ROL-SCHAKELAAR & MENUBAR -->
-      <div class="role-bar">
-        <div class="role-toggles" aria-label="Actieve rol">
-          <span style="font-size:0.78rem; font-weight:700; align-self:center; margin-right:0.25rem;">Rol:</span>
-          <button type="button" id="role-verzoeker" class="role-btn">Verzoeker</button>
-          <button type="button" id="role-verweerder" class="role-btn">Verweerder</button>
-          <button type="button" id="role-beide" class="role-btn actief">Beide / Algemeen</button>
-        </div>
-
-        <nav class="nav-bar" aria-label="Hoofdmenu">
-          <button type="button" id="nav-docs-btn" class="btn-active">Documenten</button>
-          <button type="button" id="nav-timecode-btn" class="btn-dark">Tijdcode &amp; Overdracht</button>
-          <button type="button" id="nav-log-btn">Logboek (<span id="nav-log-count">0</span>)</button>
-          <button type="button" id="nav-encrypt-btn" class="btn-accent">Document versleutelen</button>
-          <button type="button" id="nav-lock-html-btn">Versleutel hele index.html</button>
-          <button type="button" id="nav-demo-btn">Voorbeeld testen</button>
-        </nav>
-      </div>
+      <button type="button" id="home-btn" hidden>&larr; Terug naar keuze</button>
     </header>
 
-    <!-- LIVE TIJDCODE-STATUSBALK -->
-    <section id="active-tc-bar" class="tc-live-bar" hidden aria-live="polite">
-      <div>
-        <strong id="tc-bar-title">Actieve tijdcode</strong>
-        <span id="tc-bar-details"></span>
-      </div>
-      <div class="action-row">
-        <span id="tc-countdown" class="countdown-pill">--:--:--</span>
-        <button type="button" id="tc-end-session-btn" class="btn-small btn-accent">Beëindig sessie</button>
-      </div>
-    </section>
-
-    <!-- ALGEMENE KEUZEBALK VOOR ZWARTLAKKEN -->
-    <div class="redact-toolbar" aria-label="Zwartlak instellingen">
-      <div class="redact-toolbar-row">
-        <div class="redact-options">
-          <label class="checkbox-label">
-            <input type="checkbox" id="opt-redact-pii" checked>
-            <span>Persoonsgegevens zwartmaken</span>
-          </label>
-          <label class="checkbox-label">
-            <input type="checkbox" id="opt-redact-docnums" checked>
-            <span>Document- &amp; zaaknummers zwartmaken</span>
-          </label>
+    <main id="main-content">
+      <!-- Hoofdscherm: Rol kiezen -->
+      <div id="view-chooser" class="role-chooser">
+        <div class="role-card verzoeker">
+          <h2>Portaal Verzoeker</h2>
+          <p>Beheer, verzend en versleutel stukken vanuit het perspectief van de verzoeker.</p>
+          <button type="button" id="enter-verzoeker" class="btn-verzoeker">Open Verzoeker Portaal</button>
         </div>
-        <div class="action-row">
-          <button type="button" id="opt-redact-all-on" class="btn-small">Alles zwart</button>
-          <button type="button" id="opt-redact-all-off" class="btn-small">Alles zichtbaar</button>
+        <div class="role-card verweerder">
+          <h2>Portaal Verweerder</h2>
+          <p>Bekijk ontvangen stukken en controleer tijdcodes en verwerkte dossiers.</p>
+          <button type="button" id="enter-verweerder" class="btn-verweerder">Open Verweerder Portaal</button>
         </div>
       </div>
-      <div class="redact-toolbar-row" style="gap:0.4rem;">
-        <input type="text" id="opt-redact-extra" class="text-input" placeholder="Extra woorden of nummers om te verbergen (komma-gescheiden)..." style="font-size:0.78rem; padding:0.35rem 0.6rem;">
-        <span id="redact-summary" class="status" style="margin:0; font-size:0.76rem;">0 afgeschermd</span>
-      </div>
-    </div>
 
-    <!-- Waarschuwing indien Web Crypto API ontbreekt -->
-    <div id="crypto-warning" class="banner banner-warn" hidden role="alert">
-      <strong>Let op:</strong> Versleutelen werkt alleen via <strong>HTTPS</strong> (zoals <code>https://mddocumenten.vercel.app/</code>) of <code>localhost</code>.
-    </div>
-
-    <main>
-      <!-- ====================================================================
-           1. DOCUMENTENOVERZICHT & DOSSIER-DOWNLOADER
-           ==================================================================== -->
-      <section id="view-docs" aria-label="Documentenoverzicht en downloader">
+      <!-- Verzoeker Interface -->
+      <div id="view-verzoeker" class="interface-box" hidden style="border-top: 6px solid var(--accent-v);">
+        <h2>Verzoeker Omgeving</h2>
+        <p>Hier kunt u als Verzoeker uw documenten beheren en versleutelen.</p>
         <div class="toolbar">
-          <input
-            type="search"
-            id="filter-input"
-            class="search-input"
-            placeholder="Zoek op bestandsnaam of zaak..."
-            aria-label="Zoek op bestandsnaam of zaak"
-          >
-          <select id="case-filter" class="filter-select" aria-label="Filter op zaak">
-            <option value="">Alle zaken</option>
-          </select>
-          <select id="type-filter" class="filter-select" aria-label="Filter op bestandstype">
-            <option value="">Alle bestandstypen</option>
-          </select>
-          <button type="button" id="toggle-local-btn" class="btn-small">+ Bestanden toevoegen</button>
-          <button type="button" id="refresh-btn" class="btn-small">Vernieuwen</button>
+          <input type="search" id="v-search" class="search-input" placeholder="Zoek in verzoeker dossiers...">
+          <button type="button" id="v-refresh" class="btn-verzoeker">Vernieuwen</button>
         </div>
+        <ul id="v-list" class="doc-list"></ul>
+      </div>
 
-        <div id="local-add-box" class="card" hidden>
-          <h2>Lokale bestanden toevoegen aan een zaak</h2>
-          <p>Voeg lokale documenten (PDF, MD, DOCX, XLSX, afbeeldingen, enz.) toe om ze samen als zaak-ZIP te bundelen.</p>
-          <div class="form-row">
-            <div class="field">
-              <label for="local-case-name">Zaaknaam</label>
-              <input type="text" id="local-case-name" class="text-input" placeholder="bijv. Zaak_2026_Scherpenisse">
-            </div>
-            <div class="field">
-              <label for="local-files-input">Kies bestanden</label>
-              <input type="file" id="local-files-input" class="text-input" multiple>
-            </div>
-          </div>
-          <span id="local-add-msg" class="msg" aria-live="polite"></span>
+      <!-- Verweerder Interface -->
+      <div id="view-verweerder" class="interface-box" hidden style="border-top: 6px solid var(--accent-w);">
+        <h2>Verweerder Omgeving</h2>
+        <p>Hier kunt u als Verweerder stukken inzien en verwerkte verweren controleren.</p>
+        <div class="toolbar">
+          <input type="search" id="w-search" class="search-input" placeholder="Zoek in verweerder dossiers...">
+          <button type="button" id="w-refresh" class="btn-verweerder">Vernieuwen</button>
         </div>
-
-        <div class="batch-bar">
-          <div class="action-row">
-            <button type="button" id="select-all-btn" class="btn-small">Selecteer zichtbaar</button>
-            <button type="button" id="select-none-btn" class="btn-small">Wis selectie</button>
-            <span id="selection-info" class="status" style="margin:0;">0 geselecteerd</span>
-          </div>
-          <div class="action-row">
-            <button type="button" id="download-zip-btn" class="btn-accent btn-small" disabled>Download selectie (.zip)</button>
-            <button type="button" id="download-single-btn" class="btn-dark btn-small" disabled>Download los</button>
-          </div>
-        </div>
-
-        <p id="download-progress" class="msg" hidden aria-live="polite"></p>
-        <p id="status" class="status" aria-live="polite">Documenten ophalen uit GitHub...</p>
-        <div id="repo-links"></div>
-      </section>
-
-      <!-- ====================================================================
-           1B. TIJDCODE & VEILIGE OVERDRACHT
-           ==================================================================== -->
-      <section id="view-timecode" hidden aria-label="Tijdcode voor verzenden en ontvangen">
-        <div class="card">
-          <h2>1. Verzenden — Tijdcode &amp; Handtekening aanmaken</h2>
-          <p>Maak een cryptografisch ondertekende <strong>tijdcode (<code>TC1...</code>)</strong> aan met beperkte lees- en downloadduur.</p>
-
-          <div class="form-row">
-            <div class="field">
-              <label for="tc-sender-name">Afzender &amp; Handtekening</label>
-              <input type="text" id="tc-sender-name" class="text-input" placeholder="bijv. Verzoeker — Paraaf M.G." autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="tc-target-role">Bestemd voor rol</label>
-              <select id="tc-target-role" class="filter-select">
-                <option value="Verweerder">Verweerder</option>
-                <option value="Verzoeker">Verzoeker</option>
-                <option value="Beide">Beide</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="field">
-              <label for="tc-duration">Geldigheidsduur</label>
-              <select id="tc-duration" class="filter-select">
-                <option value="15">15 minuten</option>
-                <option value="60" selected>1 uur (60 min)</option>
-                <option value="240">4 uur (240 min)</option>
-                <option value="1440">24 uur (1 dag)</option>
-                <option value="10080">7 dagen</option>
-                <option value="custom">Aangepast aantal minuten...</option>
-              </select>
-            </div>
-            <div class="field" id="tc-custom-min-wrap" hidden>
-              <label for="tc-custom-min">Aangepaste duur (minuten)</label>
-              <input type="number" id="tc-custom-min" class="text-input" min="1" max="43200" value="30">
-            </div>
-            <div class="field">
-              <label for="tc-scope">Toegestane zaak of document (optioneel)</label>
-              <input type="text" id="tc-scope" class="text-input" placeholder="Laat leeg voor alle stukken">
-            </div>
-          </div>
-
-          <div class="redact-options">
-            <label class="checkbox-label">
-              <input type="checkbox" id="tc-allow-read" checked>
-              <span>Lezen toestaan</span>
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" id="tc-allow-download" checked>
-              <span>Downloaden toestaan</span>
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" id="tc-require-active">
-              <span>Verplicht actieve tijdcode op deze pagina</span>
-            </label>
-          </div>
-
-          <div class="field">
-            <label for="tc-secret">Speciale geheime overdrachtscode (min. 6 tekens)</label>
-            <div class="pw-wrap">
-              <input type="password" id="tc-secret" class="text-input" placeholder="Geheime overdrachtscode" autocomplete="new-password">
-              <button type="button" class="btn-small" data-toggle-pw="tc-secret">Toon</button>
-              <button type="button" id="tc-gen-secret-btn" class="btn-small btn-dark">Genereer code</button>
-            </div>
-          </div>
-
-          <div class="action-row">
-            <button type="button" id="tc-create-btn" class="btn-accent">Maak ondertekende Tijdcode aan</button>
-            <span id="tc-create-msg" class="msg" aria-live="polite"></span>
-          </div>
-
-          <div id="tc-out-box" class="field" hidden>
-            <label for="tc-out-code">Ondertekende Tijdcode:</label>
-            <textarea id="tc-out-code" class="text-area" style="min-height:85px;" readonly></textarea>
-            <p id="tc-out-meta" class="status" style="margin:0;"></p>
-            <div class="action-row">
-              <button type="button" id="tc-copy-code-btn" class="btn-dark">Kopieer Tijdcode</button>
-              <button type="button" id="tc-download-pkg-btn" class="btn-small">Download Verzendbewijs (.txt)</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="border-left-color:#111111;">
-          <h2>2. Ontvangen — Tijdcode verifiëren &amp; ondertekenen</h2>
-          <p>Plak de ontvangen <strong>Tijdcode (<code>TC1...</code>)</strong>, voer de overdrachtscode in en zet uw ontvangsthandtekening.</p>
-
-          <div class="field">
-            <label for="tc-recv-code">Ontvangen Tijdcode</label>
-            <textarea id="tc-recv-code" class="text-area" style="min-height:80px;" placeholder="Plak hier de TC1.... code"></textarea>
-          </div>
-
-          <div class="form-row">
-            <div class="field">
-              <label for="tc-recv-secret">Speciale overdrachtscode</label>
-              <div class="pw-wrap">
-                <input type="password" id="tc-recv-secret" class="text-input" placeholder="Geheime code" autocomplete="off">
-                <button type="button" class="btn-small" data-toggle-pw="tc-recv-secret">Toon</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="tc-recv-sig">Uw ontvangsthandtekening</label>
-              <input type="text" id="tc-recv-sig" class="text-input" placeholder="bijv. Verweerder — Paraaf" autocomplete="off">
-            </div>
-          </div>
-
-          <div class="action-row">
-            <button type="button" id="tc-verify-btn" class="btn-accent">Verifieer, Onderteken &amp; Open toegang</button>
-            <span id="tc-verify-msg" class="msg" aria-live="polite"></span>
-          </div>
-
-          <div id="tc-receipt-box" class="field" hidden>
-            <label for="tc-receipt-out">Ondertekend Ontvangstbewijs (<code>OB1...</code>):</label>
-            <textarea id="tc-receipt-out" class="text-area" style="min-height:80px;" readonly></textarea>
-            <div class="action-row">
-              <button type="button" id="tc-copy-receipt-btn" class="btn-dark">Kopieer Ontvangstbewijs</button>
-              <button type="button" id="tc-download-receipt-btn" class="btn-small">Download Ontvangstbewijs (.txt)</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           1C. LOGBOEK
-           ==================================================================== -->
-      <section id="view-log" hidden aria-label="Logboek">
-        <div class="card">
-          <h2>Logboek — Verzenden, Ontvangen, Lezen &amp; Downloaden</h2>
-          <p>Elke actie is cryptografisch vastgelegd met tijdstempel, handtekening en doorlopende SHA-256 ketenhash.</p>
-
-          <div class="action-row">
-            <button type="button" id="log-export-csv-btn" class="btn-accent btn-small">Download Log (.csv)</button>
-            <button type="button" id="log-export-json-btn" class="btn-dark btn-small">Download Log (.json)</button>
-            <button type="button" id="log-copy-btn" class="btn-small">Kopieer Log</button>
-            <button type="button" id="log-print-btn" class="btn-small">Print / PDF</button>
-            <span id="log-msg" class="msg" aria-live="polite"></span>
-          </div>
-
-          <div class="log-table-wrap">
-            <table class="log-table">
-              <thead>
-                <tr>
-                  <th>Tijdstip</th>
-                  <th>Actie</th>
-                  <th>Code-ID</th>
-                  <th>Rol &amp; Handtekening</th>
-                  <th>Detail</th>
-                  <th>Geldig tot</th>
-                  <th>Zegel (SHA-256)</th>
-                </tr>
-              </thead>
-              <tbody id="log-tbody">
-                <tr><td colspan="7" style="color:var(--muted);">Nog geen gebeurtenissen geregistreerd in deze sessie.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           2. DOCUMENT VERSLEUTELEN PER ROL
-           ==================================================================== -->
-      <section id="view-encrypt" hidden aria-label="Document versleutelen">
-        <div class="card">
-          <h2>Document versleutelen voor GitHub (Verzoeker &amp; Verweerder)</h2>
-          <p>Versleutel een Markdown-bestand met gescheiden wachtwoorden voor Verzoeker en/of Verweerder.</p>
-
-          <div class="form-row">
-            <div class="field">
-              <label for="enc-pw-v">Wachtwoord Verzoeker (optioneel)</label>
-              <div class="pw-wrap">
-                <input type="password" id="enc-pw-v" class="text-input" placeholder="Wachtwoord Verzoeker" autocomplete="off">
-                <button type="button" class="btn-small" data-toggle-pw="enc-pw-v">Toon</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="enc-pw-w">Wachtwoord Verweerder (optioneel)</label>
-              <div class="pw-wrap">
-                <input type="password" id="enc-pw-w" class="text-input" placeholder="Wachtwoord Verweerder" autocomplete="off">
-                <button type="button" class="btn-small" data-toggle-pw="enc-pw-w">Toon</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="enc-file">Kies .md-bestand</label>
-            <input type="file" id="enc-file" accept=".md,.txt" class="text-input">
-          </div>
-
-          <div class="field">
-            <label for="enc-text">Of plak Markdown:</label>
-            <textarea id="enc-text" class="text-area" placeholder="# Titel..."></textarea>
-          </div>
-
-          <div class="action-row">
-            <button type="button" id="enc-run-btn" class="btn-accent">Versleutel document</button>
-            <span id="enc-msg" class="msg" aria-live="polite"></span>
-          </div>
-
-          <div id="enc-out-box" class="field" hidden>
-            <label for="enc-output">Versleutelde broncode:</label>
-            <textarea id="enc-output" class="text-area" readonly></textarea>
-            <div class="action-row">
-              <button type="button" id="enc-download-btn" class="btn-accent">Download .md bestand</button>
-              <button type="button" id="enc-copy-btn">Kopieer code</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           3. VOLLEDIGE INDEX.HTML VERSLEUTELEN (ANTI-SCRAPE)
-           ==================================================================== -->
-      <section id="view-lock-html" hidden aria-label="Volledige index.html versleutelen">
-        <div class="card">
-          <h2>Volledige index.html versleutelen (Anti-Scrape &amp; Onzichtbare Bron)</h2>
-          <p>Versleutel de complete HTML, CSS en JavaScript van deze pagina, beveiligd met rollenwachtwoorden.</p>
-
-          <div class="form-row">
-            <div class="field">
-              <label for="lock-pw-v">Hoofdwachtwoord Verzoeker</label>
-              <div class="pw-wrap">
-                <input type="password" id="lock-pw-v" class="text-input" placeholder="Wachtwoord Verzoeker" autocomplete="off">
-                <button type="button" class="btn-small" data-toggle-pw="lock-pw-v">Toon</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="lock-pw-w">Hoofdwachtwoord Verweerder</label>
-              <div class="pw-wrap">
-                <input type="password" id="lock-pw-w" class="text-input" placeholder="Wachtwoord Verweerder" autocomplete="off">
-                <button type="button" class="btn-small" data-toggle-pw="lock-pw-w">Toon</button>
-              </div>
-            </div>
-          </div>
-
-          <label class="checkbox-label">
-            <input type="checkbox" id="lock-deterrents" checked>
-            <span>Blokkeer rechtermuisknop, F12 en Ctrl+U in de geproduceerde index.html</span>
-          </label>
-
-          <div class="action-row">
-            <button type="button" id="lock-html-run-btn" class="btn-accent">Versleutel &amp; Download index.html</button>
-            <span id="lock-html-msg" class="msg" aria-live="polite"></span>
-          </div>
-
-          <div id="lock-html-out-box" class="field" hidden>
-            <label for="lock-html-output">Versleutelde broncode:</label>
-            <textarea id="lock-html-output" class="text-area" readonly></textarea>
-            <div class="action-row">
-              <button type="button" id="lock-html-download-btn" class="btn-accent">Download index.html</button>
-              <button type="button" id="lock-html-copy-btn">Kopieer code</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           4. DOCUMENTLEZER
-           ==================================================================== -->
-      <section id="view-reader" hidden aria-label="Documentlezer">
-        <div class="reader-bar">
-          <button type="button" id="reader-back-btn">&larr; Terug naar overzicht</button>
-          <div class="action-row">
-            <button type="button" id="copy-all-latex-btn" hidden>Kopieer alle LaTeX</button>
-            <a id="reader-gh-link" class="btn-link btn-dark" href="#" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
-          </div>
-        </div>
-
-        <p id="reader-status" class="status" aria-live="polite"></p>
-
-        <!-- Ontgrendelscherm voor versleutelde documenten -->
-        <div id="vault-lock-card" class="card" hidden>
-          <h2>Versleuteld document — Wachtwoord vereist</h2>
-          <p id="vault-doc-meta"></p>
-          <div class="field">
-            <label for="unlock-role">Selecteer rol om te ontgrendelen</label>
-            <select id="unlock-role" class="filter-select">
-              <option value="Verzoeker">Verzoeker</option>
-              <option value="Verweerder">Verweerder</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="unlock-pw">Wachtwoord</label>
-            <div class="pw-wrap">
-              <input type="password" id="unlock-pw" class="text-input" placeholder="Wachtwoord" autocomplete="current-password">
-              <button type="button" class="btn-small" data-toggle-pw="unlock-pw">Toon</button>
-            </div>
-          </div>
-          <div class="action-row">
-            <button type="button" id="unlock-submit-btn" class="btn-accent">Ontgrendel document</button>
-            <span id="unlock-msg" class="msg" aria-live="polite"></span>
-          </div>
-        </div>
-
-        <article id="reader-content" class="md-content"></article>
-      </section>
+        <ul id="w-list" class="doc-list"></ul>
+      </div>
     </main>
 
     <footer>
-      <span>Bron: <a href="https://github.com/goija/mddocumenten" target="_blank" rel="noopener noreferrer">github.com/goija/mddocumenten</a></span>
-      <span id="last-updated"></span>
+      <span>goija/mddocumenten &middot; Strikte rollenscheiding</span>
     </footer>
   </div>
 
   <script>
     (() => {
       'use strict';
-
       const OWNER = 'goija';
       const REPO = 'mddocumenten';
-      const CACHE_KEY = `gh_files_${OWNER}_${REPO}`;
-      const CACHE_TTL = 5 * 60 * 1000;
 
-      const enc = new TextEncoder();
-      const dec = new TextDecoder();
+      const viewChooser = document.getElementById('view-chooser');
+      const viewVerzoeker = document.getElementById('view-verzoeker');
+      const viewVerweerder = document.getElementById('view-verweerder');
+      const homeBtn = document.getElementById('home-btn');
 
-      const toB64Url = (bytes) => {
-        const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-        let bin = '';
-        const chunk = 0x8000;
-        for (let i = 0; i < arr.length; i += chunk) {
-          bin += String.fromCharCode.apply(null, arr.subarray(i, i + chunk));
-        }
-        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      let filesCache = [];
+
+      const showChooser = () => {
+        viewChooser.hidden = false;
+        viewVerzoeker.hidden = true;
+        viewVerweerder.hidden = true;
+        homeBtn.hidden = true;
       };
 
-      const fromB64Url = (b64) => {
-        const clean = String(b64 || '').trim().replace(/-/g, '+').replace(/_/g, '/');
-        const pad = clean.length % 4 ? '='.repeat(4 - (clean.length % 4)) : '';
-        const bin = atob(clean + pad);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return bytes;
-      };
-
-      const hasCrypto = () => Boolean(window.crypto && window.crypto.subtle);
-      const requireCrypto = () => {
-        if (!hasCrypto()) {
-          document.getElementById('crypto-warning').hidden = false;
-          throw new Error('Web Crypto API niet beschikbaar (open via HTTPS of localhost).');
-        }
-      };
-
-      const copySafe = (text) => {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        let ok = false;
-        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
-        document.body.removeChild(ta);
-        return ok;
-      };
-
-      // State
-      let activeRole = 'Beide';
-      let allGitHubFiles = [];
-      let localAddedCases = new Map(); // zaaknaam -> [ {name, size, type, fileObj} ]
-      let selectedKeys = new Set();
-      let currentRawMd = null;
-      let currentVaultObj = null;
-      let activeReqId = 0;
-      let lastEncryptedMd = '';
-      let encFileName = 'document.md';
-      let activeTimecode = null;
-      let tcTimerHandle = null;
-      let lastCreatedPackageText = '';
-      let lastReceiptText = '';
-      const auditLogs = [];
-      let lastLogChainHash = 'GENESIS';
-
-      // DOM
-      const roleVerzoeker = document.getElementById('role-verzoeker');
-      const roleVerweerder = document.getElementById('role-verweerder');
-      const roleBeide = document.getElementById('role-beide');
-      const navDocsBtn = document.getElementById('nav-docs-btn');
-      const navTimecodeBtn = document.getElementById('nav-timecode-btn');
-      const navLogBtn = document.getElementById('nav-log-btn');
-      const navLogCount = document.getElementById('nav-log-count');
-      const navEncryptBtn = document.getElementById('nav-encrypt-btn');
-      const navLockHtmlBtn = document.getElementById('nav-lock-html-btn');
-      const navDemoBtn = document.getElementById('nav-demo-btn');
-
-      const viewDocs = document.getElementById('view-docs');
-      const viewTimecode = document.getElementById('view-timecode');
-      const viewLog = document.getElementById('view-log');
-      const viewEncrypt = document.getElementById('view-encrypt');
-      const viewLockHtml = document.getElementById('view-lock-html');
-      const viewReader = document.getElementById('view-reader');
-
-      // Zwartlak-opties
-      const optRedactPii = document.getElementById('opt-redact-pii');
-      const optRedactDocnums = document.getElementById('opt-redact-docnums');
-      const optRedactExtra = document.getElementById('opt-redact-extra');
-      const redactSummary = document.getElementById('redact-summary');
-
-      // Tijdcode & Log DOM
-      const activeTcBar = document.getElementById('active-tc-bar');
-      const tcBarTitle = document.getElementById('tc-bar-title');
-      const tcBarDetails = document.getElementById('tc-bar-details');
-      const tcCountdown = document.getElementById('tc-countdown');
-      const tcEndSessionBtn = document.getElementById('tc-end-session-btn');
-      const tcDuration = document.getElementById('tc-duration');
-      const tcCustomMinWrap = document.getElementById('tc-custom-min-wrap');
-      const tcCustomMin = document.getElementById('tc-custom-min');
-      const tcScope = document.getElementById('tc-scope');
-      const tcAllowRead = document.getElementById('tc-allow-read');
-      const tcAllowDownload = document.getElementById('tc-allow-download');
-      const tcRequireActive = document.getElementById('tc-require-active');
-      const tcSenderName = document.getElementById('tc-sender-name');
-      const tcTargetRole = document.getElementById('tc-target-role');
-      const tcSecret = document.getElementById('tc-secret');
-      const tcGenSecretBtn = document.getElementById('tc-gen-secret-btn');
-      const tcCreateBtn = document.getElementById('tc-create-btn');
-      const tcCreateMsg = document.getElementById('tc-create-msg');
-      const tcOutBox = document.getElementById('tc-out-box');
-      const tcOutCode = document.getElementById('tc-out-code');
-      const tcOutMeta = document.getElementById('tc-out-meta');
-      const tcCopyCodeBtn = document.getElementById('tc-copy-code-btn');
-      const tcDownloadPkgBtn = document.getElementById('tc-download-pkg-btn');
-
-      const tcRecvCode = document.getElementById('tc-recv-code');
-      const tcRecvSecret = document.getElementById('tc-recv-secret');
-      const tcRecvSig = document.getElementById('tc-recv-sig');
-      const tcVerifyBtn = document.getElementById('tc-verify-btn');
-      const tcVerifyMsg = document.getElementById('tc-verify-msg');
-      const tcReceiptBox = document.getElementById('tc-receipt-box');
-      const tcReceiptOut = document.getElementById('tc-receipt-out');
-      const tcCopyReceiptBtn = document.getElementById('tc-copy-receipt-btn');
-      const tcDownloadReceiptBtn = document.getElementById('tc-download-receipt-btn');
-
-      const logTbody = document.getElementById('log-tbody');
-      const logExportCsvBtn = document.getElementById('log-export-csv-btn');
-      const logExportJsonBtn = document.getElementById('log-export-json-btn');
-      const logCopyBtn = document.getElementById('log-copy-btn');
-      const logPrintBtn = document.getElementById('log-print-btn');
-      const logMsg = document.getElementById('log-msg');
-
-      // Lettergrootte
-      let currentFont = 19;
-      const setFont = (px) => {
-        currentFont = Math.min(27, Math.max(15, px));
-        document.documentElement.style.setProperty('--base-font', `${currentFont}px`);
-      };
-      document.getElementById('font-dec').addEventListener('click', () => setFont(currentFont - 2));
-      document.getElementById('font-reset').addEventListener('click', () => setFont(19));
-      document.getElementById('font-inc').addEventListener('click', () => setFont(currentFont + 2));
-
-      // Wachtwoord tonen
-      document.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-toggle-pw]');
-        if (!btn) return;
-        const inp = document.getElementById(btn.getAttribute('data-toggle-pw'));
-        if (!inp) return;
-        const isPw = inp.type === 'password';
-        inp.type = isPw ? 'text' : 'password';
-        btn.textContent = isPw ? 'Verberg' : 'Toon';
+      document.getElementById('enter-verzoeker').addEventListener('click', () => {
+        viewChooser.hidden = true;
+        viewVerzoeker.hidden = false;
+        homeBtn.hidden = false;
+        loadFiles('v');
       });
 
-      const setRole = (role) => {
-        activeRole = role;
-        roleVerzoeker.classList.toggle('actief', role === 'Verzoeker');
-        roleVerweerder.classList.toggle('actief', role === 'Verweerder');
-        roleBeide.classList.toggle('actief', role === 'Beide');
-      };
-      roleVerzoeker.addEventListener('click', () => setRole('Verzoeker'));
-      roleVerweerder.addEventListener('click', () => setRole('Verweerder'));
-      roleBeide.addEventListener('click', () => setRole('Beide'));
+      document.getElementById('enter-verweerder').addEventListener('click', () => {
+        viewChooser.hidden = true;
+        viewVerweerder.hidden = false;
+        homeBtn.hidden = false;
+        loadFiles('w');
+      });
 
-      const showView = (name) => {
-        viewDocs.hidden = name !== 'docs';
-        viewTimecode.hidden = name !== 'timecode';
-        viewLog.hidden = name !== 'log';
-        viewEncrypt.hidden = name !== 'encrypt';
-        viewLockHtml.hidden = name !== 'lock-html';
-        viewReader.hidden = name !== 'reader';
+      homeBtn.addEventListener('click', showChooser);
 
-        navDocsBtn.classList.toggle('btn-active', name === 'docs');
-        navTimecodeBtn.classList.toggle('btn-active', name === 'timecode');
-        navLogBtn.classList.toggle('btn-active', name === 'log');
-        navEncryptBtn.classList.toggle('btn-active', name === 'encrypt');
-        navLockHtmlBtn.classList.toggle('btn-active', name === 'lock-html');
-      };
-
-      // Zwartlak-logica
-      const redactText = (text, piiOn, docnumsOn, extraStr) => {
-        let count = 0;
-        let s = String(text || '');
-
-        const mask = (m) => {
-          count++;
-          const len = Math.min(16, Math.max(4, m.trim().length));
-          return `<span class="redacted" aria-label="[zwartgelakt]">${'█'.repeat(len)}</span>`;
-        };
-
-        if (piiOn) {
-          s = s.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, mask);
-          s = s.replace(/\b[A-Z]{2}\d{2}\s?(?:[A-Z0-9]{4}\s?){2,5}[A-Z0-9]{1,4}\b/g, mask);
-          s = s.replace(/(?:\+31|0031|\b0)(?:[\s.-]?\d){8,9}\b/g, mask);
-          s = s.replace(/\b[1-9]\d{3}\s?[A-Z]{2}(?:\s+[A-Z][a-zA-ZÀ-ÿ'-]+)?\b/g, mask);
-          s = s.replace(
-            /(\b(?:de\s+heer|mevrouw|dhr\.|mw\.|mr\.|dr\.|ir\.|prof\.)\s+)((?:[A-Z]\.){1,5}\s*[A-Z][a-zA-ZÀ-ÿ'-]+|[A-Z][a-zA-ZÀ-ÿ'-]+(?:\s+(?:van|de|den|der|het|te|ten|ter|op|in)\s+[A-Z][a-zA-ZÀ-ÿ'-]+)?)/gi,
-            (_, p, n) => p + mask(n)
-          );
-        }
-
-        if (docnumsOn) {
-          s = s.replace(/\b\d{6,10}(?:\s*[\\\/-]\s*[A-Z]{2,6}\s*\d{2,4}-\d{2,6})?\b/g, mask);
-          s = s.replace(/\bECLI:[A-Za-z0-9:]+\b/gi, mask);
-          s = s.replace(/\bzaaknummer[:\s]*[A-Za-z0-9\\/-]+\b/gi, mask);
-        }
-
-        const extra = String(extraStr || '').trim();
-        if (extra) {
-          const terms = extra.split(',').map((t) => t.trim()).filter(Boolean);
-          terms.forEach((term) => {
-            if (term.length > 1) {
-              const esc = term.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
-              const re = new RegExp(esc, 'gi');
-              s = s.replace(re, mask);
-            }
-          });
-        }
-
-        return { text: s, count };
-      };
-
-      // Tijdcode & Audit logboek
-      const formatDateTime = (ts) => {
-        if (!ts) return '—';
-        return new Date(ts).toLocaleString('nl-NL', {
-          year: 'numeric', month: '2-digit', day: '2-digit',
-          hour: '2-digit', minute: '2-digit', second: '2-digit'
-        });
-      };
-
-      const formatRemaining = (ms) => {
-        if (ms <= 0) return '00:00:00 (VERLOPEN)';
-        const totalSec = Math.floor(ms / 1000);
-        const days = Math.floor(totalSec / 86400);
-        const hrs = Math.floor((totalSec % 86400) / 3600);
-        const mins = Math.floor((totalSec % 3600) / 60);
-        const secs = totalSec % 60;
-        const pad = (n) => String(n).padStart(2, '0');
-        return days > 0 ? `${days}d ${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
-      };
-
-      const computeHmacB64 = async (secret, message) => {
-        requireCrypto();
-        const key = await crypto.subtle.importKey(
-          'raw', enc.encode(secret),
-          { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
-        );
-        const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
-        return toB64Url(sig);
-      };
-
-      const constantTimeEq = (a, b) => {
-        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
-        let d = 0;
-        for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
-        return d === 0;
-      };
-
-      const addAuditLog = async (action, detail, overrides = {}) => {
-        const ts = Date.now();
-        const codeId = overrides.codeId || (activeTimecode ? activeTimecode.id : 'GEEN');
-        const rol = overrides.rol || (activeTimecode ? activeTimecode.rol : activeRole);
-        const handtekening = overrides.handtekening || (activeTimecode ? (activeTimecode.ontvanger || activeTimecode.afzender) : activeRole);
-        const exp = overrides.exp !== undefined ? overrides.exp : (activeTimecode ? activeTimecode.exp : null);
-
-        const raw = `${lastLogChainHash}|${ts}|${action}|${codeId}|${rol}|${handtekening}|${detail}`;
-        let seal = 'LOKAAL';
-        if (hasCrypto()) {
-          try {
-            const dig = await crypto.subtle.digest('SHA-256', enc.encode(raw));
-            seal = Array.from(new Uint8Array(dig)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16).toUpperCase();
-            lastLogChainHash = seal;
-          } catch (_) {}
-        }
-
-        auditLogs.unshift({
-          ts, tijdstip: formatDateTime(ts), action, codeId, rol, handtekening, detail,
-          exp, geldigTot: exp ? formatDateTime(exp) : '—', seal
-        });
-        renderAuditLog();
-      };
-
-      const renderAuditLog = () => {
-        navLogCount.textContent = String(auditLogs.length);
-        logTbody.textContent = '';
-        if (auditLogs.length === 0) {
-          logTbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Nog geen gebeurtenissen geregistreerd in deze sessie.</td></tr>';
-          return;
-        }
-        const frag = document.createDocumentFragment();
-        auditLogs.forEach((r) => {
-          const tr = document.createElement('tr');
-          const isBad = r.action === 'VERLOPEN' || r.action === 'GEWEIGERD';
-          tr.innerHTML = `
-            <td class="mono-code">${r.tijdstip}</td>
-            <td><span class="badge ${isBad ? 'badge-exp' : 'badge-ok'}">${r.action}</span></td>
-            <td class="mono-code">${r.codeId}</td>
-            <td>${r.rol} &middot; ${r.handtekening}</td>
-            <td>${r.detail}</td>
-            <td class="mono-code">${r.geldigTot}</td>
-            <td class="mono-code">${r.seal}</td>
-          `;
-          frag.appendChild(tr);
-        });
-        logTbody.appendChild(frag);
-      };
-
-      const checkTimecodePermission = (mode, targetLabel = '') => {
-        const requireActive = tcRequireActive && tcRequireActive.checked;
-        if (!activeTimecode) {
-          if (requireActive) {
-            const reason = 'Geblokkeerd: geldige tijdcode vereist om te lezen of te downloaden.';
-            addAuditLog('GEWEIGERD', `${mode.toUpperCase()} op "${targetLabel}" (geen actieve tijdcode)`);
-            return { allowed: false, reason };
-          }
-          return { allowed: true, reason: '' };
-        }
-        if (Date.now() >= activeTimecode.exp) {
-          handleTimecodeExpired();
-          return { allowed: false, reason: 'Tijdcode is verlopen.' };
-        }
-        if (mode === 'read' && !activeTimecode.read) return { allowed: false, reason: 'Geen leesrecht in deze tijdcode.' };
-        if (mode === 'download' && !activeTimecode.download) return { allowed: false, reason: 'Geen downloadrecht in deze tijdcode.' };
-        return { allowed: true, reason: '' };
-      };
-
-      const handleTimecodeExpired = () => {
-        if (!activeTimecode || activeTimecode.expiredLogged) return;
-        activeTimecode.expiredLogged = true;
-        activeTcBar.classList.add('expired');
-        tcCountdown.textContent = '00:00:00 (VERLOPEN)';
-        addAuditLog('VERLOPEN', `Tijdcode ${activeTimecode.id} verlopen — sessie vergrendeld`);
-      };
-
-      const updateTimecodeBanner = () => {
-        if (!activeTimecode) {
-          activeTcBar.hidden = true;
-          if (tcTimerHandle) { clearInterval(tcTimerHandle); tcTimerHandle = null; }
-          return;
-        }
-        activeTcBar.hidden = false;
-        const rights = [activeTimecode.read ? 'Lezen' : '', activeTimecode.download ? 'Downloaden' : ''].filter(Boolean).join(' + ');
-        tcBarTitle.textContent = `Tijdcode ${activeTimecode.id} (${activeTimecode.rol})`;
-        tcBarDetails.textContent = ` · Rechten: ${rights} · Getekend: ${activeTimecode.ontvanger || activeTimecode.afzender}`;
-
-        const tick = () => {
-          if (!activeTimecode) return;
-          const rem = activeTimecode.exp - Date.now();
-          if (rem <= 0) {
-            handleTimecodeExpired();
-            if (tcTimerHandle) { clearInterval(tcTimerHandle); tcTimerHandle = null; }
-          } else {
-            activeTcBar.classList.remove('expired');
-            tcCountdown.textContent = `Nog geldig: ${formatRemaining(rem)}`;
-          }
-        };
-        tick();
-        if (tcTimerHandle) clearInterval(tcTimerHandle);
-        tcTimerHandle = setInterval(tick, 1000);
-      };
-
-      // GitHub Bestandsoverzicht & Downloader
-      const loadGitHubFiles = async (force = false) => {
-        const statusEl = document.getElementById('status');
-        statusEl.textContent = 'Documenten ophalen uit GitHub...';
+      const loadFiles = async (rolePrefix) => {
+        const listEl = document.getElementById(`${rolePrefix}-list`);
+        listEl.innerHTML = '<li>Bestanden laden...</li>';
         try {
-          if (!force) {
-            const cached = sessionStorage.getItem(CACHE_KEY);
-            if (cached) {
-              const { ts, data } = JSON.parse(cached);
-              if (Date.now() - ts < CACHE_TTL) {
-                allGitHubFiles = data;
-                renderFileExplorer();
-                return;
-              }
-            }
-          }
-          const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/main?recursive=1`);
-          if (!res.ok) throw new Error(`GitHub API status ${res.status}`);
-          const json = await res.json();
-          allGitHubFiles = (json.tree || []).filter((item) => item.type === 'blob' && !item.path.startsWith('.'));
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: allGitHubFiles }));
-          renderFileExplorer();
+          const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
+          if (!res.ok) throw new Error('GitHub API fout');
+          const items = await res.json();
+          filesCache = items.filter(i => i.type === 'file' && i.name.endsWith('.md'));
+          renderList(rolePrefix);
         } catch (err) {
-          statusEl.textContent = `Kon bestanden niet laden (${err.message}).`;
+          listEl.innerHTML = `<li>Kon bestanden niet laden (${err.message}).</li>`;
         }
       };
 
-      const getCombinedFiles = () => {
-        const list = [];
-        allGitHubFiles.forEach((item) => {
-          const parts = item.path.split('/');
-          const zaak = parts.length > 1 ? parts[0] : 'Algemeen_Dossier';
-          const name = parts[parts.length - 1];
-          list.push({
-            key: `gh:${item.path}`,
-            zaak,
-            name,
-            size: item.size || 0,
-            type: name.split('.').pop().toLowerCase(),
-            isLocal: false,
-            path: item.path,
-            download_url: `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${item.path}`
-          });
-        });
-
-        localAddedCases.forEach((files, zaak) => {
-          files.forEach((f, idx) => {
-            list.push({
-              key: `loc:${zaak}:${idx}`,
-              zaak,
-              name: f.name,
-              size: f.size,
-              type: f.type,
-              isLocal: true,
-              fileObj: f.fileObj
-            });
-          });
-        });
-
-        return list;
-      };
-
-      const renderFileExplorer = () => {
-        const statusEl = document.getElementById('status');
-        const repoLinks = document.getElementById('repo-links');
-        const caseFilter = document.getElementById('case-filter');
-        const typeFilter = document.getElementById('type-filter');
-        const searchInput = document.getElementById('filter-input');
-
-        const all = getCombinedFiles();
-        statusEl.textContent = `${all.length} bestand(en) gevonden.`;
-
-        // Vul filters
-        const cases = Array.from(new Set(all.map((f) => f.zaak))).sort();
-        const types = Array.from(new Set(all.map((f) => f.type))).sort();
-
-        const curCase = caseFilter.value;
-        const curType = typeFilter.value;
-
-        caseFilter.innerHTML = '<option value="">Alle zaken</option>' + cases.map((c) => `<option value="${c}">${c}</option>`).join('');
-        caseFilter.value = curCase;
-        typeFilter.innerHTML = '<option value="">Alle bestandstypen</option>' + types.map((t) => `<option value="${t}">.${t}</option>`).join('');
-        typeFilter.value = curType;
-
-        const term = searchInput.value.trim().toLowerCase();
-        const filtered = all.filter((f) => {
-          if (curCase && f.zaak !== curCase) return false;
-          if (curType && f.type !== curType) return false;
-          if (term && !f.name.toLowerCase().includes(term) && !f.zaak.toLowerCase().includes(term)) return false;
-          return true;
-        });
-
-        // Groepeer per zaak
-        const grouped = {};
-        filtered.forEach((f) => {
-          if (!grouped[f.zaak]) grouped[f.zaak] = [];
-          grouped[f.zaak].push(f);
-        });
-
-        repoLinks.textContent = '';
-        if (Object.keys(grouped).length === 0) {
-          repoLinks.textContent = 'Geen documenten gevonden.';
+      const renderList = (rolePrefix) => {
+        const listEl = document.getElementById(`${rolePrefix}-list`);
+        listEl.innerHTML = '';
+        if (filesCache.length === 0) {
+          listEl.innerHTML = '<li>Geen documenten gevonden.</li>';
           return;
         }
-
-        const frag = document.createDocumentFragment();
-        Object.entries(grouped).forEach(([zaak, items]) => {
-          const groupDiv = document.createElement('div');
-          groupDiv.className = 'case-group';
-
-          const header = document.createElement('div');
-          header.className = 'case-header';
-          header.innerHTML = `
-            <div class="case-title">📁 ${zaak} (${items.length} stukken)</div>
-            <button type="button" class="btn-small btn-accent">Download zaak (.zip)</button>
-          `;
-          header.querySelector('button').addEventListener('click', (e) => {
-            e.stopPropagation();
-            downloadFilesAsZip(items, zaak);
-          });
-
-          const ul = document.createElement('ul');
-          ul.className = 'doc-list-inner';
-
-          items.forEach((item) => {
-            const li = document.createElement('li');
-            li.className = 'doc-item-row';
-            const isChecked = selectedKeys.has(item.key);
-            const badgeClass = item.type === 'md' ? 'badge-md' : (item.type === 'pdf' ? 'badge-pdf' : 'badge-other');
-
-            li.innerHTML = `
-              <div class="doc-main-info">
-                <input type="checkbox" data-key="${item.key}" ${isChecked ? 'checked' : ''} style="width:17px; height:17px; accent-color:var(--accent); cursor:pointer;">
-                <a href="#" class="doc-title-link">${item.name}</a>
-              </div>
-              <div class="doc-meta">
-                <span>${item.size ? (item.size < 1024 ? item.size + ' B' : (item.size / 1024).toFixed(1) + ' KB') : ''}</span>
-                <span class="badge ${badgeClass}">${item.type.toUpperCase()}</span>
-                <button type="button" class="btn-small btn-dark">Openen / Bekijken</button>
-              </div>
-            `;
-
-            const chk = li.querySelector('input[type="checkbox"]');
-            chk.addEventListener('change', () => {
-              if (chk.checked) selectedKeys.add(item.key);
-              else selectedKeys.delete(item.key);
-              updateSelectionBar();
-            });
-
-            const openBtn = li.querySelector('button');
-            const titleLink = li.querySelector('.doc-title-link');
-
-            const openAction = (e) => {
-              e.preventDefault();
-              if (item.type === 'md' || item.name.endsWith('.md')) {
-                openDocumentItem(item);
-              } else {
-                downloadSingleFile(item);
-              }
-            };
-            openBtn.addEventListener('click', openAction);
-            titleLink.addEventListener('click', openAction);
-
-            ul.appendChild(li);
-          });
-
-          groupDiv.appendChild(header);
-          groupDiv.appendChild(ul);
-          frag.appendChild(groupDiv);
+        filesCache.forEach(f => {
+          const li = document.createElement('li');
+          li.className = 'doc-item';
+          li.innerHTML = `<span><strong>${f.name}</strong></span> <a href="${f.html_url}" target="_blank" rel="noopener">Openen op GitHub ↗</a>`;
+          listEl.appendChild(li);
         });
-
-        repoLinks.appendChild(frag);
-        updateSelectionBar();
       };
-
-      const updateSelectionBar = () => {
-        const selInfo = document.getElementById('selection-info');
-        const zipBtn = document.getElementById('download-zip-btn');
-        const singleBtn = document.getElementById('download-single-btn');
-        selInfo.textContent = `${selectedKeys.size} geselecteerd`;
-        zipBtn.disabled = selectedKeys.size === 0;
-        singleBtn.disabled = selectedKeys.size === 0;
-      };
-
-      const downloadSingleFile = async (item) => {
-        const perm = checkTimecodePermission('download', item.name);
-        if (!perm.allowed) { alert(perm.reason); return; }
-        try {
-          const res = await fetch(item.isLocal ? URL.createObjectURL(item.fileObj) : item.download_url);
-          const blob = await res.blob();
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = item.name;
-          a.click();
-          addAuditLog('GEDOWNLOAD', `Bestand "${item.name}"`);
-        } catch (err) {
-          alert(`Download mislukt: ${err.message}`);
-        }
-      };
-
-      const downloadFilesAsZip = async (items, zipName) => {
-        const perm = checkTimecodePermission('download', zipName);
-        if (!perm.allowed) { alert(perm.reason); return; }
-        // Eenvoudige ZIP-bundeling via JSZip of directe blob-bestanden download
-        for (const item of items) {
-          await downloadSingleFile(item);
-          await new Promise((r) => setTimeout(r, 200));
-        }
-      };
-
-      const openDocumentItem = async (item) => {
-        const perm = checkTimecodePermission('read', item.name);
-        if (!perm.allowed) { alert(perm.reason); return; }
-        const reqId = ++activeReqId;
-        showView('reader');
-        const readerStatus = document.getElementById('reader-status');
-        const readerContent = document.getElementById('reader-content');
-        const vaultCard = document.getElementById('vault-lock-card');
-        vaultCard.hidden = true;
-        readerContent.textContent = '';
-        readerStatus.textContent = `Laden van "${item.name}"...`;
-
-        try {
-          const text = item.isLocal ? await item.fileObj.text() : await (await fetch(item.download_url)).text();
-          if (reqId !== activeReqId) return;
-          readerStatus.textContent = '';
-          const vault = parseVault(text);
-          if (vault) {
-            currentVaultObj = vault;
-            vaultCard.hidden = false;
-            document.getElementById('vault-doc-meta').textContent = `Bestand: "${item.name}" is versleuteld.`;
-          } else {
-            currentRawMd = text;
-            renderActiveDocument();
-            addAuditLog('GELEZEN', `Document "${item.name}"`);
-          }
-        } catch (err) {
-          readerStatus.textContent = `Kon bestand niet openen (${err.message})`;
-        }
-      };
-
-      const parseVault = (text) => {
-        const m = text.match(/<!--\s*MDDOC-V4-START\s*([\s\S]*?)\s*MDDOC-V4-END\s*-->/);
-        if (m) {
-          try { return JSON.parse(m[1].trim()); } catch (_) {}
-        }
-        return null;
-      };
-
-      const renderActiveDocument = () => {
-        const contentEl = document.getElementById('reader-content');
-        if (!currentRawMd) return;
-        const pii = optRedactPii.checked;
-        const docnums = optRedactDocnums.checked;
-        const extra = optRedactExtra.value;
-        const { text, count } = redactText(currentRawMd, pii, docnums, extra);
-        redactSummary.textContent = `${count} afgeschermd`;
-
-        // Eenvoudige Markdown rendering + LaTeX
-        let html = text
-          .replace(/^# (.*$)/gm, '<h1>$1</h1>')
-          .replace(/^## (.*$)/gm, '<h2>$1</h2>')
-          .replace(/^> (.*$)/gm, '<blockquote>$1</blockquote>')
-          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\*(.*?)\*/g, '<em>$1</em>')
-          .replace(/\n\n/g, '</p><p>');
-
-        contentEl.innerHTML = `<p>${html}</p>`;
-      };
-
-      // Event Listeners voor navigatie
-      navDocsBtn.addEventListener('click', () => showView('docs'));
-      navTimecodeBtn.addEventListener('click', () => showView('timecode'));
-      navLogBtn.addEventListener('click', () => { renderAuditLog(); showView('log'); });
-      navEncryptBtn.addEventListener('click', () => showView('encrypt'));
-      navLockHtmlBtn.addEventListener('click', () => showView('lock-html'));
-      navDemoBtn.addEventListener('click', () => {
-        currentRawMd = '# Voorbeeld Casus Terra\n\nDit is een beveiligd testdocument met persoonsgegevens: Jan de Vries, e-mail: jan@example.com en zaaknummer 2026/9981.';
-        showView('reader');
-        renderActiveDocument();
-      });
-
-      document.getElementById('reader-back-btn').addEventListener('click', () => showView('docs'));
-      document.getElementById('refresh-btn').addEventListener('click', () => loadGitHubFiles(true));
-      document.getElementById('filter-input').addEventListener('input', renderFileExplorer);
-      document.getElementById('case-filter').addEventListener('change', renderFileExplorer);
-      document.getElementById('type-filter').addEventListener('change', renderFileExplorer);
-
-      document.getElementById('toggle-local-btn').addEventListener('click', () => {
-        const box = document.getElementById('local-add-box');
-        box.hidden = !box.hidden;
-      });
-
-      document.getElementById('local-files-input').addEventListener('change', (e) => {
-        const zaak = document.getElementById('local-case-name').value.trim() || 'Lokale_Stukken';
-        const files = Array.from(e.target.files);
-        if (!localAddedCases.has(zaak)) localAddedCases.set(zaak, []);
-        files.forEach((f) => {
-          localAddedCases.get(zaak).push({
-            name: f.name,
-            size: f.size,
-            type: f.name.split('.').pop().toLowerCase(),
-            fileObj: f
-          });
-        });
-        document.getElementById('local-add-msg').textContent = `${files.length} bestand(en) toegevoegd aan zaak "${zaak}"!`;
-        renderFileExplorer();
-      });
-
-      optRedactPii.addEventListener('change', renderActiveDocument);
-      optRedactDocnums.addEventListener('change', renderActiveDocument);
-      optRedactExtra.addEventListener('input', renderActiveDocument);
-
-      document.getElementById('opt-redact-all-on').addEventListener('click', () => {
-        optRedactPii.checked = true;
-        optRedactDocnums.checked = true;
-        renderActiveDocument();
-      });
-      document.getElementById('opt-redact-all-off').addEventListener('click', () => {
-        optRedactPii.checked = false;
-        optRedactDocnums.checked = false;
-        optRedactExtra.value = '';
-        renderActiveDocument();
-      });
-
-      // Tijdcode logica
-      tcDuration.addEventListener('change', () => {
-        tcCustomMinWrap.hidden = tcDuration.value !== 'custom';
-      });
-
-      tcGenSecretBtn.addEventListener('click', () => {
-        const rnd = crypto.getRandomValues(new Uint8Array(12));
-        tcSecret.value = `OV-${toB64Url(rnd)}`;
-        tcSecret.type = 'text';
-      });
-
-      tcCreateBtn.addEventListener('click', async () => {
-        const afzender = tcSenderName.value.trim();
-        const rol = tcTargetRole.value;
-        const secret = tcSecret.value.trim();
-        const minutes = tcDuration.value === 'custom' ? parseInt(tcCustomMin.value, 10) || 30 : parseInt(tcDuration.value, 10);
-
-        if (!afzender || secret.length < 6) {
-          tcCreateMsg.textContent = 'Vul naam in en een overdrachtscode van min. 6 tekens.';
-          return;
-        }
-
-        const now = Date.now();
-        const exp = now + minutes * 60 * 1000;
-        const id = `TC-${new Date(now).toISOString().slice(0, 10).replace(/-/g, '')}-${toB64Url(crypto.getRandomValues(new Uint8Array(2)))}`;
-        const payload = { v: 1, id, rol, afzender, iat: now, exp, read: tcAllowRead.checked, download: tcAllowDownload.checked, scope: tcScope.value };
-        const b64 = toB64Url(enc.encode(JSON.stringify(payload)));
-        const sig = await computeHmacB64(secret, `TC1.${b64}`);
-        const token = `TC1.${b64}.${sig}`;
-
-        tcOutCode.value = token;
-        tcOutBox.hidden = false;
-        tcCreateMsg.textContent = 'Tijdcode succesvol aangemaakt!';
-        addAuditLog('VERZONDEN', `Tijdcode ${id} aangemaakt (${minutes} min)`, { codeId: id, rol, handtekening: afzender, exp });
-      });
-
-      tcVerifyBtn.addEventListener('click', async () => {
-        const raw = tcRecvCode.value.trim();
-        const secret = tcRecvSecret.value.trim();
-        const ontvanger = tcRecvSig.value.trim();
-        if (!raw || !secret || !ontvanger) {
-          tcVerifyMsg.textContent = 'Vul alle velden in.';
-          return;
-        }
-        try {
-          const parts = raw.split('.');
-          const payload = JSON.parse(dec.decode(fromB64Url(parts[1])));
-          const expected = await computeHmacB64(secret, `TC1.${parts[1]}`);
-          if (!constantTimeEq(expected, parts[2])) throw new Error('Onjuiste overdrachtscode.');
-          if (Date.now() >= payload.exp) throw new Error('Tijdcode is verlopen.');
-
-          activeTimecode = { ...payload, ontvanger, sigShort: parts[2].slice(0, 12), expiredLogged: false };
-          updateTimecodeBanner();
-          addAuditLog('ONTVANGEN', `Tijdcode ${payload.id} geverifieerd door ${ontvanger}`, { codeId: payload.id, rol: payload.rol, handtekening: ontvanger, exp: payload.exp });
-          tcVerifyMsg.textContent = 'Toegang geactiveerd!';
-        } catch (err) {
-          tcVerifyMsg.textContent = `Verificatie mislukt: ${err.message}`;
-          addAuditLog('GEWEIGERD', `Tijdcode poging mislukt (${err.message})`);
-        }
-      });
-
-      tcEndSessionBtn.addEventListener('click', () => {
-        activeTimecode = null;
-        updateTimecodeBanner();
-      });
-
-      // Opstarten
-      loadGitHubFiles();
     })();
   </script>
 </body>
