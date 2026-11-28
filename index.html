@@ -349,10 +349,9 @@
     /* Zwartlakken van persoonsgegevens */
     .redact-bar {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.7rem 0.85rem;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding: 0.8rem 0.95rem;
       margin-bottom: 1.1rem;
       background-color: var(--surface);
       border: 1px solid var(--border);
@@ -361,18 +360,36 @@
       font-size: 0.82rem;
     }
 
-    .redact-bar input[type="text"] {
+    .redact-bar.unlocked {
+      border-left-color: var(--accent);
+      background-color: #fdf6f6;
+    }
+
+    .redact-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .redact-bar input[type="text"],
+    .redact-bar input[type="password"],
+    .key-panel input[type="text"],
+    .key-panel input[type="password"],
+    .key-panel textarea {
       flex: 1 1 200px;
       font-family: inherit;
       font-size: 0.82rem;
-      padding: 0.35rem 0.6rem;
+      padding: 0.42rem 0.65rem;
       border: 1px solid var(--border);
       border-radius: 4px;
       color: var(--text);
       background: var(--bg);
     }
 
-    .redact-bar input[type="text"]:focus {
+    .redact-bar input:focus,
+    .key-panel input:focus,
+    .key-panel textarea:focus {
       outline: 2px solid #000000;
       border-color: #000000;
     }
@@ -390,9 +407,122 @@
       border-color: #222222;
     }
 
+    .btn-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover,
+    .btn-accent:focus-visible {
+      background-color: var(--accent-hover);
+      color: #ffffff;
+      border-color: var(--accent-hover);
+    }
+
     .redact-count {
       color: var(--muted);
       font-weight: 600;
+    }
+
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background-color: #000000;
+      color: #ffffff;
+    }
+
+    .lock-badge.unlocked {
+      background-color: var(--accent);
+    }
+
+    .unlock-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .unlock-feedback {
+      width: 100%;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    /* Keystring & Sleutelbeheer paneel */
+    .key-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid #000000;
+      border-radius: 6px;
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .key-panel h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    .key-panel p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .key-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .key-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.82rem;
+    }
+
+    .key-field label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .key-panel textarea {
+      width: 100%;
+      min-height: 120px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      resize: vertical;
+    }
+
+    .keystring-output {
+      background-color: #111111;
+      color: #ffffff;
+      padding: 0.75rem 0.9rem;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    .key-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
     }
 
     .redacted {
@@ -412,6 +542,7 @@
       .controls,
       .reader-bar,
       .redact-bar,
+      .key-panel,
       footer {
         display: none;
       }
@@ -419,6 +550,126 @@
         background-color: #000000 !important;
         color: #000000 !important;
       }
+    }
+
+    /* Versleuteling & Ontsleuteling (AES-256-GCM) */
+    .badge-enc {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 3px;
+      font-weight: 700;
+      font-size: 0.68rem;
+      background-color: #111111;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+    }
+
+    .lock-box,
+    .vault-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      padding: 1.1rem 1.2rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .lock-box h2,
+    .vault-panel h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    .lock-box p,
+    .vault-panel p {
+      margin: 0 0 0.9rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .vault-input,
+    .vault-textarea {
+      font-family: inherit;
+      font-size: 0.86rem;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      background: var(--bg);
+      width: 100%;
+    }
+
+    .vault-input-inline {
+      flex: 1 1 220px;
+      width: auto;
+    }
+
+    .vault-textarea {
+      min-height: 150px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      resize: vertical;
+    }
+
+    .vault-input:focus,
+    .vault-textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus-visible {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      margin-bottom: 0.9rem;
+      cursor: pointer;
+    }
+
+    .status-ok {
+      color: #166534;
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+
+    .status-err {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.84rem;
     }
 
     footer {
@@ -467,6 +718,7 @@
             placeholder="Filter MD-documenten op naam..."
             aria-label="Filter MD-documenten op naam"
           >
+          <button type="button" id="open-keystring-btn" class="redact-toggle-on">Keystring &amp; Sleutel</button>
           <button type="button" id="refresh-btn">Lijst vernieuwen</button>
         </div>
 
@@ -477,6 +729,63 @@
         </nav>
       </section>
 
+      <section id="keystring-view" hidden aria-label="Keystring en sleutelbeheer">
+        <div class="reader-bar">
+          <button type="button" id="keystring-back-btn">&larr; Terug naar overzicht</button>
+          <span class="lock-badge">Standaard op zwart &middot; HMAC-SHA256 + AES-256-GCM</span>
+        </div>
+
+        <div class="key-panel">
+          <h2>Keystring aanmaken (Sleutel + Handtekening)</h2>
+          <p>
+            Maak een cryptografisch ondertekende <strong>Keystring</strong> aan. Alleen wie zowel de <strong>geheime sleutel</strong> als deze <strong>handtekening</strong> bezit, kan zwartgelakte persoonsgegevens inzien.
+          </p>
+
+          <div class="key-grid">
+            <div class="key-field">
+              <label for="ks-signer">Ondertekenaar / Dossierkenmerk</label>
+              <input type="text" id="ks-signer" placeholder="bijv. M.J.M.M. Goijarts-Bout" autocomplete="off">
+            </div>
+            <div class="key-field">
+              <label for="ks-secret">Geheime sleutel (wachtwoordzin)</label>
+              <input type="password" id="ks-secret" placeholder="Minimaal 8 tekens..." autocomplete="new-password">
+            </div>
+          </div>
+
+          <div class="key-field">
+            <label for="ks-extra-terms">Extra persoonsgegevens om te versleutelen (komma-gescheiden, optioneel)</label>
+            <input type="text" id="ks-extra-terms" placeholder="bijv. Quaak, Van Leeuwen, Sels, Scherpenisse">
+          </div>
+
+          <div class="key-field">
+            <label for="ks-md-input">Optioneel: plak .md-broncode om persoonsgegevens direct te versleutelen (<code>[[PII:v1:...]]</code>)</label>
+            <textarea id="ks-md-input" placeholder="Plak hier een Markdown-document... Alle persoonsgegevens worden vervangen door versleutelde blokken die standaard op zwart staan."></textarea>
+          </div>
+
+          <div class="key-actions">
+            <button type="button" id="ks-generate-btn" class="btn-accent">Genereer Keystring &amp; Handtekening</button>
+            <button type="button" id="ks-copy-btn" hidden>Kopieer Keystring</button>
+            <button type="button" id="ks-copy-md-btn" hidden>Kopieer versleutelde .md</button>
+            <button type="button" id="ks-download-md-btn" hidden>Download .md</button>
+            <span id="ks-status" class="redact-count" aria-live="polite"></span>
+          </div>
+
+          <div id="ks-result-wrap" hidden>
+            <div class="key-field">
+              <label>Gegenereerde Keystring (Sleutel-handtekening):</label>
+              <div id="ks-output" class="keystring-output" tabindex="0"></div>
+            </div>
+          </div>
+
+          <div id="ks-md-result-wrap" hidden>
+            <div class="key-field">
+              <label for="ks-md-output">Beveiligde Markdown-broncode (persoonsgegevens versleuteld voor GitHub &amp; Vercel):</label>
+              <textarea id="ks-md-output" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="reader-view" hidden aria-label="Documentweergave">
         <div class="reader-bar">
           <button type="button" id="back-btn">&larr; Terug naar overzicht</button>
@@ -485,15 +794,41 @@
             <a id="reader-gh-link" class="doc-action doc-action-vercel" href="#" target="_blank" rel="noopener noreferrer">Bekijk op GitHub &#8599;</a>
           </div>
         </div>
-        <div class="redact-bar" aria-label="Persoonsgegevens zwartlakken">
-          <button type="button" id="redact-toggle" class="redact-toggle-on" aria-pressed="true">Persoonsgegevens zwart: AAN</button>
-          <input
-            type="text"
-            id="redact-custom"
-            placeholder="Extra namen/termen (komma-gescheiden)..."
-            aria-label="Extra namen of termen om zwart te maken"
-          >
-          <span id="redact-count" class="redact-count" aria-live="polite"></span>
+        <div id="redact-bar" class="redact-bar" aria-label="Persoonsgegevens beveiliging">
+          <div class="redact-row">
+            <span id="lock-badge" class="lock-badge">Persoonsgegevens op zwart (vergrendeld)</span>
+            <button type="button" id="unlock-panel-btn">Inzien met Sleutel + Handtekening</button>
+            <button type="button" id="relock-btn" class="btn-accent" hidden>Direct weer op zwart</button>
+            <span id="redact-count" class="redact-count" aria-live="polite"></span>
+          </div>
+          <div class="redact-row">
+            <input
+              type="text"
+              id="redact-custom"
+              placeholder="Extra namen/termen zwartlakken (komma-gescheiden)..."
+              aria-label="Extra namen of termen om zwart te maken"
+            >
+          </div>
+          <form id="unlock-form" class="unlock-form" hidden>
+            <input
+              type="password"
+              id="unlock-key-input"
+              placeholder="Geheime sleutel..."
+              aria-label="Geheime sleutel"
+              autocomplete="off"
+              required
+            >
+            <input
+              type="text"
+              id="unlock-sig-input"
+              placeholder="Keystring / Handtekening (KS1....)"
+              aria-label="Keystring met handtekening"
+              autocomplete="off"
+              required
+            >
+            <button type="submit" class="btn-accent">Verifieer &amp; Ontgrendel</button>
+            <p id="unlock-feedback" class="unlock-feedback" aria-live="polite"></p>
+          </form>
         </div>
         <p id="reader-status" class="status" aria-live="polite"></p>
         <article id="reader-content" class="md-content"></article>
@@ -515,15 +850,40 @@
       const CACHE_TTL = 5 * 60 * 1000; // 5 minuten
 
       const listView = document.getElementById('list-view');
+      const keystringView = document.getElementById('keystring-view');
       const readerView = document.getElementById('reader-view');
       const readerStatus = document.getElementById('reader-status');
       const readerContent = document.getElementById('reader-content');
       const readerGhLink = document.getElementById('reader-gh-link');
       const readerRawLink = document.getElementById('reader-raw-link');
       const backBtn = document.getElementById('back-btn');
-      const redactToggleBtn = document.getElementById('redact-toggle');
+      const redactBar = document.getElementById('redact-bar');
+      const lockBadge = document.getElementById('lock-badge');
+      const unlockPanelBtn = document.getElementById('unlock-panel-btn');
+      const relockBtn = document.getElementById('relock-btn');
+      const unlockForm = document.getElementById('unlock-form');
+      const unlockKeyInput = document.getElementById('unlock-key-input');
+      const unlockSigInput = document.getElementById('unlock-sig-input');
+      const unlockFeedback = document.getElementById('unlock-feedback');
       const redactCustomInput = document.getElementById('redact-custom');
       const redactCountEl = document.getElementById('redact-count');
+
+      // Keystring-generator elementen
+      const openKeystringBtn = document.getElementById('open-keystring-btn');
+      const keystringBackBtn = document.getElementById('keystring-back-btn');
+      const ksSignerInput = document.getElementById('ks-signer');
+      const ksSecretInput = document.getElementById('ks-secret');
+      const ksExtraTermsInput = document.getElementById('ks-extra-terms');
+      const ksMdInput = document.getElementById('ks-md-input');
+      const ksGenerateBtn = document.getElementById('ks-generate-btn');
+      const ksCopyBtn = document.getElementById('ks-copy-btn');
+      const ksCopyMdBtn = document.getElementById('ks-copy-md-btn');
+      const ksDownloadMdBtn = document.getElementById('ks-download-md-btn');
+      const ksStatusEl = document.getElementById('ks-status');
+      const ksResultWrap = document.getElementById('ks-result-wrap');
+      const ksOutputEl = document.getElementById('ks-output');
+      const ksMdResultWrap = document.getElementById('ks-md-result-wrap');
+      const ksMdOutputEl = document.getElementById('ks-md-output');
 
       const listEl = document.getElementById('repo-links');
       const statusEl = document.getElementById('status');
@@ -533,23 +893,13 @@
 
       let allFiles = [];
       let currentMdText = '';
-      let redactEnabled = true;
+      let currentFileName = '';
+      // Persoonsgegevens staan ALTIJD standaard op zwart totdat sleutel + handtekening zijn geverifieerd
+      let unlockedSession = null; // { signer, secret, keystring } of null
+      let lastGeneratedKeystring = '';
+      let lastGeneratedMd = '';
 
       // Lettergrootte-regeling (standaard 19px)
-      let currentFont = 19;
-      const setFont = (px) => {
-        currentFont = Math.min(26, Math.max(15, px));
-        document.documentElement.style.setProperty('--base-font', `${currentFont}px`);
-      };
-      document.getElementById('font-dec').addEventListener('click', () => setFont(currentFont - 2));
-      document.getElementById('font-reset').addEventListener('click', () => setFont(19));
-      document.getElementById('font-inc').addEventListener('click', () => setFont(currentFont + 2));
-
-      const formatSize = (bytes) => {
-        if (typeof bytes !== 'number') return '';
-        return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
-      };
-
       // Veilige HTML-escaping en compacte Markdown-parser (geen externe bibliotheken)
       const escapeHtml = (str) => str
         .replace(/&/g, '&amp;')
@@ -557,16 +907,193 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 
+      /* ======================================================================
+         CRYPTOGRAFISCHE KEYSTRING (HMAC-SHA256 HANDTEKENING + AES-256-GCM)
+         Formaat Keystring: KS1.<signer_b64url>.<salt_hex>.<hmac_hex>
+         ====================================================================== */
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+
+      const bytesToHex = (buf) => Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+
+      const hexToBytes = (hex) => {
+        const clean = hex.trim();
+        if (clean.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(clean)) return null;
+        const out = new Uint8Array(clean.length / 2);
+        for (let i = 0; i < out.length; i++) {
+          out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+        }
+        return out;
+      };
+
+      const toBase64Url = (str) => btoa(unescape(encodeURIComponent(str)))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+
+      const fromBase64Url = (b64url) => {
+        const pad = b64url.length % 4 ? '='.repeat(4 - (b64url.length % 4)) : '';
+        const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/') + pad;
+        return decodeURIComponent(escape(atob(b64)));
+      };
+
+      const constantTimeEqual = (a, b) => {
+        if (a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++) {
+          diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        }
+        return diff === 0;
+      };
+
+      const computeHmacHex = async (secret, message) => {
+        const key = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(secret),
+          { name: 'HMAC', hash: 'SHA-256' },
+          false,
+          ['sign']
+        );
+        const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+        return bytesToHex(sig);
+      };
+
+      const computeSha256Hex = async (text) => {
+        const hash = await crypto.subtle.digest('SHA-256', enc.encode(text));
+        return bytesToHex(hash);
+      };
+
+      const deriveAesKey = async (secret, saltHex) => {
+        const baseKey = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(secret),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          {
+            name: 'PBKDF2',
+            salt: enc.encode(`KS1-PII-${saltHex}`),
+            iterations: 120000,
+            hash: 'SHA-256'
+          },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      };
+
+      const encryptPiiValue = async (plainText, aesKey) => {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const cipher = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          aesKey,
+          enc.encode(plainText)
+        );
+        return `[[PII:v1:${bytesToHex(iv)}:${bytesToHex(cipher)}]]`;
+      };
+
+      const decryptPiiValue = async (ivHex, cipherHex, aesKey) => {
+        const iv = hexToBytes(ivHex);
+        const cipher = hexToBytes(cipherHex);
+        if (!iv || !cipher) throw new Error('Ongeldig versleuteld blok');
+        const plain = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv },
+          aesKey,
+          cipher
+        );
+        return dec.decode(plain);
+      };
+
+      const generateKeystring = async (signer, secret) => {
+        const saltBytes = crypto.getRandomValues(new Uint8Array(12));
+        const saltHex = bytesToHex(saltBytes);
+        const signerB64 = toBase64Url(signer.trim());
+        const payload = `KS1.${signerB64}.${saltHex}`;
+        const sigHex = await computeHmacHex(secret, payload);
+        const keystring = `${payload}.${sigHex}`;
+        const lockHash = await computeSha256Hex(keystring);
+        return { keystring, signerB64, saltHex, sigHex, lockHash };
+      };
+
+      const verifyKeystring = async (secret, rawKeystring, expectedLockHash = null) => {
+        const ks = rawKeystring.trim();
+        const parts = ks.split('.');
+        if (parts.length !== 4 || parts[0] !== 'KS1') {
+          return { ok: false, reason: 'Ongeldig Keystring-formaat (moet beginnen met KS1.).' };
+        }
+        const [, signerB64, saltHex, sigHex] = parts;
+        if (!/^[0-9a-f]{24}$/i.test(saltHex) || !/^[0-9a-f]{64}$/i.test(sigHex)) {
+          return { ok: false, reason: 'Handtekening of salt in Keystring is beschadigd.' };
+        }
+        const expectedSig = await computeHmacHex(secret, `KS1.${signerB64}.${saltHex}`);
+        if (!constantTimeEqual(expectedSig.toLowerCase(), sigHex.toLowerCase())) {
+          return { ok: false, reason: 'Sleutel en handtekening komen niet overeen.' };
+        }
+        if (expectedLockHash) {
+          const actualHash = await computeSha256Hex(ks);
+          if (!constantTimeEqual(actualHash.toLowerCase(), expectedLockHash.toLowerCase())) {
+            return { ok: false, reason: 'Deze Keystring hoort niet bij de vergrendeling van dit document.' };
+          }
+        }
+        let signer = 'Geautoriseerd';
+        try {
+          signer = fromBase64Url(signerB64);
+        } catch (_) {
+          // Fallback behouden
+        }
+        return { ok: true, signer, saltHex, keystring: ks };
+      };
+
+      // Kopieerhulp compatibel met iframe-omgevingen (document.execCommand)
+      const copyTextSafe = (text) => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      };
+
+      // Zoek eventuele document-vergrendeling in commentaar: <!-- KEYSTRING-LOCK: <sha256> -->
+      const extractDocumentLockHash = (md) => {
+        const m = md.match(/<!--\s*KEYSTRING-LOCK:\s*([0-9a-f]{64})\s*-->/i);
+        return m ? m[1] : null;
+      };
+
       // Automatisch zwartlakken van persoonsgegevens vóór HTML-weergave
-      const redactPersonalData = (md, customTermsRaw) => {
+      const redactPersonalData = (md, customTermsRaw, onMatch = null) => {
         let count = 0;
         const makeToken = (matchText) => {
           count += 1;
+          if (onMatch) return onMatch(matchText);
           const len = Math.min(18, Math.max(4, matchText.trim().length));
           return `@@REDACT_${len}@@`;
         };
 
-        let text = md;
+        // Verwijder interne KEYSTRING-LOCK metadata-opmerking uit de zichtbare weergave
+        let text = md.replace(/<!--\s*KEYSTRING-LOCK:\s*[0-9a-f]{64}\s*-->\s*/gi, '');
+
+        // 0. Reeds versleutelde [[PII:v1:...]] blokken in vergrendelde stand zwart weergeven
+        if (!onMatch) {
+          text = text.replace(/\[\[PII:v1:[0-9a-f]+:[0-9a-f]+\]\]/gi, () => {
+            count += 1;
+            return '@@REDACT_14@@';
+          });
+        }
 
         // 1. Extra handmatig opgegeven termen (komma-gescheiden)
         const extraTerms = (customTermsRaw || '')
@@ -610,18 +1137,69 @@
 
       const applyRedactionSpans = (htmlStr) => htmlStr.replace(
         /@@REDACT_(\d+)@@/g,
-        (_, len) => `<span class="redacted" title="Persoonsgegeven zwartgelakt" aria-label="[zwartgelakt]">${'█'.repeat(Number(len))}</span>`
+        (_, len) => `<span class="redacted" title="Persoonsgegeven zwartgelakt — sleutel en handtekening vereist" aria-label="[zwartgelakt]">${'█'.repeat(Number(len))}</span>`
       );
 
-      const renderCurrentDocument = () => {
+      // Ontsleutel inline [[PII:v1:...]] tokens zodra sleutel + handtekening geverifieerd zijn
+      const decryptInlinePiiTokens = async (md, secret, saltHex) => {
+        const regex = /\[\[PII:v1:([0-9a-f]+):([0-9a-f]+)\]\]/gi;
+        const matches = [...md.matchAll(regex)];
+        if (matches.length === 0) return { text: md, decryptedCount: 0 };
+
+        const aesKey = await deriveAesKey(secret, saltHex);
+        let result = '';
+        let lastIndex = 0;
+        let decryptedCount = 0;
+
+        for (const m of matches) {
+          result += md.slice(lastIndex, m.index);
+          try {
+            const plain = await decryptPiiValue(m[1], m[2], aesKey);
+            result += plain;
+            decryptedCount += 1;
+          } catch (_) {
+            result += '@@REDACT_14@@';
+          }
+          lastIndex = m.index + m[0].length;
+        }
+        result += md.slice(lastIndex);
+        return { text: result, decryptedCount };
+      };
+
+      const updateLockUi = () => {
+        const isUnlocked = Boolean(unlockedSession);
+        redactBar.classList.toggle('unlocked', isUnlocked);
+        lockBadge.classList.toggle('unlocked', isUnlocked);
+        lockBadge.textContent = isUnlocked
+          ? `Ontgrendeld door ${unlockedSession.signer}`
+          : 'Persoonsgegevens op zwart (vergrendeld)';
+        unlockPanelBtn.hidden = isUnlocked;
+        relockBtn.hidden = !isUnlocked;
+        if (isUnlocked) {
+          unlockForm.hidden = true;
+          unlockFeedback.textContent = '';
+        }
+      };
+
+      const renderCurrentDocument = async () => {
         if (!currentMdText) return;
-        if (redactEnabled) {
+        updateLockUi();
+
+        if (!unlockedSession) {
           const { text, count } = redactPersonalData(currentMdText, redactCustomInput.value);
           readerContent.innerHTML = applyRedactionSpans(renderMarkdown(text));
-          redactCountEl.textContent = `${count} persoonsgegeven${count === 1 ? '' : 's'} zwartgelakt`;
+          redactCountEl.textContent = `${count} persoonsgegeven${count === 1 ? '' : 's'} standaard op zwart`;
         } else {
-          readerContent.innerHTML = renderMarkdown(currentMdText);
-          redactCountEl.textContent = 'Zwartlakken staat uit';
+          const cleaned = currentMdText.replace(/<!--\s*KEYSTRING-LOCK:\s*[0-9a-f]{64}\s*-->\s*/gi, '');
+          const { text, decryptedCount } = await decryptInlinePiiTokens(
+            cleaned,
+            unlockedSession.secret,
+            unlockedSession.saltHex
+          );
+          readerContent.innerHTML = applyRedactionSpans(renderMarkdown(text));
+          redactCountEl.textContent = decryptedCount > 0
+            ? `Persoonsgegevens zichtbaar (${decryptedCount} versleuteld${decryptedCount === 1 ? ' blok' : 'e blokken'} ontsleuteld)`
+            : 'Persoonsgegevens tijdelijk zichtbaar (geverifieerde handtekening)';
         }
       };
 
@@ -754,7 +1332,16 @@
           : `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${encodeURIComponent(fileName)}`;
         const localUrl = `./${encodeURIComponent(fileName)}`;
 
+        // Bij elk nieuw document altijd weer standaard op zwart beginnen
+        unlockedSession = null;
+        unlockForm.hidden = true;
+        unlockKeyInput.value = '';
+        unlockSigInput.value = '';
+        unlockFeedback.textContent = '';
+
+        currentFileName = fileName;
         listView.hidden = true;
+        keystringView.hidden = true;
         readerView.hidden = false;
         readerContent.textContent = '';
         readerStatus.textContent = `Document "${fileName}" laden...`;
@@ -788,7 +1375,7 @@
           const mdText = await res.text();
           currentMdText = mdText;
           readerStatus.textContent = '';
-          renderCurrentDocument();
+          await renderCurrentDocument();
         } catch (err) {
           currentMdText = '';
           readerStatus.textContent = '';
@@ -803,8 +1390,14 @@
 
       const closeDocument = () => {
         currentMdText = '';
+        currentFileName = '';
+        unlockedSession = null;
+        unlockKeyInput.value = '';
+        unlockSigInput.value = '';
+        unlockFeedback.textContent = '';
         redactCountEl.textContent = '';
         readerView.hidden = true;
+        keystringView.hidden = true;
         listView.hidden = false;
         if (window.location.hash.startsWith('#doc=')) {
           history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -818,6 +1411,7 @@
           openDocument(name);
         } else {
           readerView.hidden = true;
+          keystringView.hidden = true;
           listView.hidden = false;
         }
       };
@@ -834,7 +1428,8 @@
 
         const fragment = document.createDocumentFragment();
         files.forEach((file) => {
-          const cleanName = file.name.replace(/\.md$/i, '');
+          const isEncExt = /\.enc$/i.test(file.name);
+          const cleanName = file.name.replace(/\.md(\.enc)?$/i, '');
           const vercelHash = `#doc=${encodeURIComponent(file.name)}`;
 
           const li = document.createElement('li');
@@ -851,6 +1446,13 @@
 
           const metaSpan = document.createElement('span');
           metaSpan.className = 'doc-meta';
+
+          if (isEncExt) {
+            const encBadge = document.createElement('span');
+            encBadge.className = 'badge-enc';
+            encBadge.textContent = 'ENC';
+            metaSpan.appendChild(encBadge);
+          }
 
           const sizeSpan = document.createElement('span');
           sizeSpan.textContent = formatSize(file.size);
@@ -936,7 +1538,7 @@
           allFiles = items
             .filter((item) =>
               item.type === 'file' &&
-              /\.md$/i.test(item.name) &&
+              /\.md(\.enc)?$/i.test(item.name) &&
               !EXCLUDE.has(item.name)
             )
             .sort((a, b) => a.name.localeCompare(b.name, 'nl'));
@@ -954,17 +1556,141 @@
       filterInput.addEventListener('input', applyFilter);
       refreshBtn.addEventListener('click', () => loadFiles(true));
       backBtn.addEventListener('click', closeDocument);
-      redactToggleBtn.addEventListener('click', () => {
-        redactEnabled = !redactEnabled;
-        redactToggleBtn.setAttribute('aria-pressed', String(redactEnabled));
-        redactToggleBtn.classList.toggle('redact-toggle-on', redactEnabled);
-        redactToggleBtn.textContent = redactEnabled
-          ? 'Persoonsgegevens zwart: AAN'
-          : 'Persoonsgegevens zwart: UIT';
-        renderCurrentDocument();
+
+      // Keystring-paneel openen en sluiten
+      openKeystringBtn.addEventListener('click', () => {
+        listView.hidden = true;
+        readerView.hidden = true;
+        keystringView.hidden = false;
       });
+      keystringBackBtn.addEventListener('click', () => {
+        keystringView.hidden = true;
+        listView.hidden = false;
+      });
+
+      // Keystring genereren + optioneel persoonsgegevens in .md-broncode versleutelen
+      ksGenerateBtn.addEventListener('click', async () => {
+        const signer = ksSignerInput.value.trim();
+        const secret = ksSecretInput.value;
+        if (!signer) {
+          ksStatusEl.textContent = 'Vul een ondertekenaar of dossierkenmerk in.';
+          return;
+        }
+        if (secret.length < 8) {
+          ksStatusEl.textContent = 'Kies een geheime sleutel van minimaal 8 tekens.';
+          return;
+        }
+
+        ksStatusEl.textContent = 'Keystring en handtekening berekenen...';
+        try {
+          const { keystring, saltHex, lockHash } = await generateKeystring(signer, secret);
+          lastGeneratedKeystring = keystring;
+          ksOutputEl.textContent = keystring;
+          ksResultWrap.hidden = false;
+          ksCopyBtn.hidden = false;
+
+          const rawMd = ksMdInput.value;
+          if (rawMd.trim()) {
+            const aesKey = await deriveAesKey(secret, saltHex);
+            const captured = [];
+            const { text: tokenized, count } = redactPersonalData(rawMd, ksExtraTermsInput.value, (matchText) => {
+              const idx = captured.length;
+              captured.push(matchText);
+              return `@@ENC_SLOT_${idx}@@`;
+            });
+
+            let encryptedMd = tokenized;
+            for (let i = 0; i < captured.length; i++) {
+              const cipherToken = await encryptPiiValue(captured[i], aesKey);
+              encryptedMd = encryptedMd.replace(`@@ENC_SLOT_${i}@@`, cipherToken);
+            }
+
+            lastGeneratedMd = `<!-- KEYSTRING-LOCK: ${lockHash} -->\n${encryptedMd}`;
+            ksMdOutputEl.value = lastGeneratedMd;
+            ksMdResultWrap.hidden = false;
+            ksCopyMdBtn.hidden = false;
+            ksDownloadMdBtn.hidden = false;
+            ksStatusEl.textContent = `Keystring gereed — ${count} persoonsgegeven${count === 1 ? '' : 's'} versleuteld in .md.`;
+          } else {
+            lastGeneratedMd = '';
+            ksMdResultWrap.hidden = true;
+            ksCopyMdBtn.hidden = true;
+            ksDownloadMdBtn.hidden = true;
+            ksStatusEl.textContent = 'Keystring gereed. Bewaar sleutel en Keystring gescheiden.';
+          }
+        } catch (err) {
+          ksStatusEl.textContent = `Fout bij genereren: ${err.message}`;
+        }
+      });
+
+      ksCopyBtn.addEventListener('click', () => {
+        if (!lastGeneratedKeystring) return;
+        ksStatusEl.textContent = copyTextSafe(lastGeneratedKeystring)
+          ? 'Keystring gekopieerd naar klembord.'
+          : 'Kopiëren mislukt — selecteer de Keystring handmatig.';
+      });
+
+      ksCopyMdBtn.addEventListener('click', () => {
+        if (!lastGeneratedMd) return;
+        ksStatusEl.textContent = copyTextSafe(lastGeneratedMd)
+          ? 'Versleutelde .md-broncode gekopieerd.'
+          : 'Kopiëren mislukt — selecteer de tekst handmatig.';
+      });
+
+      ksDownloadMdBtn.addEventListener('click', () => {
+        if (!lastGeneratedMd) return;
+        const blob = new Blob([lastGeneratedMd], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'document-beveiligd.md';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Ontgrendelen met Sleutel + Handtekening in de documentlezer
+      unlockPanelBtn.addEventListener('click', () => {
+        unlockForm.hidden = !unlockForm.hidden;
+        if (!unlockForm.hidden) unlockKeyInput.focus();
+      });
+
+      unlockForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const secret = unlockKeyInput.value;
+        const keystring = unlockSigInput.value.trim();
+        const docLockHash = extractDocumentLockHash(currentMdText);
+
+        unlockFeedback.textContent = 'Handtekening verifiëren...';
+        const verdict = await verifyKeystring(secret, keystring, docLockHash);
+        if (!verdict.ok) {
+          unlockFeedback.textContent = `Geweigerd: ${verdict.reason}`;
+          return;
+        }
+
+        unlockedSession = {
+          signer: verdict.signer,
+          secret,
+          saltHex: verdict.saltHex,
+          keystring: verdict.keystring
+        };
+        unlockKeyInput.value = '';
+        unlockSigInput.value = '';
+        await renderCurrentDocument();
+      });
+
+      relockBtn.addEventListener('click', async () => {
+        unlockedSession = null;
+        unlockForm.hidden = true;
+        unlockKeyInput.value = '';
+        unlockSigInput.value = '';
+        unlockFeedback.textContent = '';
+        await renderCurrentDocument();
+      });
+
       redactCustomInput.addEventListener('input', () => {
-        if (redactEnabled) renderCurrentDocument();
+        if (!unlockedSession) renderCurrentDocument();
       });
       window.addEventListener('hashchange', syncFromHash);
 
