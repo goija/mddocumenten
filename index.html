@@ -1578,16 +1578,6 @@ $$\\Delta(x) = -\\sum_{k=1}^{N} \\frac{2\\cos(\\gamma_k \\ln x)}{\\sqrt{x}}$$
         }
       };
 
-      const showView = (viewName) => {
-        listView.hidden = viewName !== 'list';
-        keystringView.hidden = viewName !== 'keystring';
-        encryptView.hidden = viewName !== 'encrypt';
-        readerView.hidden = viewName !== 'reader';
-
-        navKeystringBtn.classList.toggle('btn-active', viewName === 'keystring');
-        navEncryptBtn.classList.toggle('btn-active', viewName === 'encrypt');
-      };
-
       // Wachtwoord toon/verberg knoppen
       document.addEventListener('click', (e) => {
         const toggleBtn = e.target.closest('[data-toggle-pw]');
