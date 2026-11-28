@@ -491,6 +491,105 @@
       -webkit-user-select: text;
     }
 
+    /* Handshake Stepper, Tabs & SAS-code */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-item {
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .step-item.active {
+      border-color: var(--accent);
+      background-color: #fdf2f2;
+      color: var(--accent);
+    }
+
+    .step-item.done {
+      border-color: var(--ok-border);
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .role-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .role-tab {
+      flex: 1 1 240px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.84rem;
+    }
+
+    .role-tab.active {
+      background-color: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+
+    .sas-box {
+      padding: 0.95rem 1.1rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--accent);
+      background-color: #fdf2f2;
+      text-align: center;
+    }
+
+    .sas-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .sas-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--text);
+    }
+
+    .sas-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .sub-card {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .sub-card h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
     /* Markdown-inhoud */
     .md-content {
       font-size: 1rem;
@@ -765,6 +864,7 @@
       <nav class="header-nav" aria-label="Hoofdacties">
         <button type="button" id="nav-keystring-btn" class="btn-dark">1. Keystring aanmaken</button>
         <button type="button" id="nav-encrypt-btn" class="btn-accent">2. .md versleutelen voor GitHub</button>
+        <button type="button" id="nav-handshake-btn" class="btn-dark">3. Ontsleutel-sessie (Handshake)</button>
         <button type="button" id="nav-demo-btn">Voorbeeld (.md versleuteld)</button>
         <button type="button" id="nav-lock-session-btn" class="btn-accent" hidden>Sessie-keyring vergrendelen</button>
       </nav>
@@ -928,6 +1028,171 @@
       </section>
 
       <!-- ====================================================================
+           3B. PANEEL 3 — ONTSLEUTEL-SESSIE (VERZENDER ↔ ONTVANGER HANDSHAKE)
+           ==================================================================== -->
+      <section id="handshake-view" hidden aria-label="Ontsleutel-sessie Handshake">
+        <div class="reader-bar">
+          <button type="button" id="hs-back-btn">&larr; Terug naar overzicht</button>
+          <span class="badge badge-lock">ECDH P-256 &middot; HKDF-SHA256 &middot; AES-256-GCM</span>
+        </div>
+
+        <div class="panel-box accent-border">
+          <div class="banner-row">
+            <div>
+              <h2>3. Ontsleutel-sessie (Verzender &harr; Ontvanger Handshake)</h2>
+              <p>
+                Draag tijdelijke leesrechten veilig over zonder je sleutel in leesbare vorm te versturen.
+                Alle sleutels en de sessie-keyring blijven uitsluitend in RAM en vervallen automatisch.
+              </p>
+            </div>
+            <button type="button" id="hs-sim-btn" class="btn-small">Test volledige Handshake lokaal (simulatie)</button>
+          </div>
+
+          <!-- Status-stepper -->
+          <div class="stepper" aria-label="Voortgang Handshake">
+            <div id="hs-step-1" class="step-item active">Stap 1: Verzoek (HS1-REQ)</div>
+            <div id="hs-step-2" class="step-item">Stap 2: Antwoord &amp; SAS-controle</div>
+            <div id="hs-step-3" class="step-item">Stap 3: Sessie actief in RAM</div>
+          </div>
+
+          <!-- Simulatie-uitkomst -->
+          <div id="hs-sim-box" class="banner banner-ok" hidden aria-live="polite"></div>
+
+          <!-- Rolschakelaar -->
+          <div class="role-tabs" role="tablist" aria-label="Kies rol voor Handshake">
+            <button type="button" id="hs-tab-receiver" class="role-tab active" role="tab" aria-selected="true">
+              Ontvanger (wil documenten openen)
+            </button>
+            <button type="button" id="hs-tab-sender" class="role-tab" role="tab" aria-selected="false">
+              Verzender (geeft tijdelijke toegang)
+            </button>
+          </div>
+
+          <!-- TAB A: ONTVANGER -->
+          <div id="hs-panel-receiver" class="field-group" style="gap:0.9rem;">
+            <div class="sub-card">
+              <h3>Stap 1 — Genereer eenmalig Handshake-verzoek</h3>
+              <p>
+                Je browser maakt een eenmalig ECDH P-256 sleutelpaar aan. De privésleutel verlaat je RAM nooit;
+                alleen de publieke sleutel en nonce worden in <code>HS1-REQ</code> gezet.
+              </p>
+              <div class="field-group">
+                <label for="hs-rec-label">Optioneel label (bijv. naam of apparaat)</label>
+                <input type="text" id="hs-rec-label" class="text-input" placeholder="bijv. ontvanger-werkstation" autocomplete="off">
+              </div>
+              <div class="action-row">
+                <button type="button" id="hs-rec-gen-btn" class="btn-accent">Genereer verzoek (HS1-REQ)</button>
+                <button type="button" id="hs-rec-reset-btn" class="btn-small">Wis eenmalig sleutelpaar</button>
+                <span id="hs-rec-status" class="feedback-msg" aria-live="polite"></span>
+              </div>
+              <div id="hs-rec-req-box" class="field-group" hidden>
+                <label for="hs-rec-req-out">Stuur deze <code>HS1-REQ</code>-code naar de Verzender:</label>
+                <textarea id="hs-rec-req-out" class="text-area" style="min-height:95px;" readonly></textarea>
+                <div class="action-row">
+                  <button type="button" id="hs-rec-copy-req-btn" class="btn-dark">Kopieer HS1-REQ</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <h3>Stap 3 — Plak antwoord van Verzender (<code>HS1-RES</code>)</h3>
+              <p>
+                Plak het ontvangen <code>HS1-RES</code>-pakket. Je browser berekent dezelfde 6-cijferige SAS-code
+                en laadt de sessie-keyring direct in RAM, zonder dat de ruwe sleutel op het scherm verschijnt.
+              </p>
+              <div class="field-group">
+                <label for="hs-rec-res-in">Antwoordpakket van Verzender (<code>HS1-RES...</code>)</label>
+                <textarea id="hs-rec-res-in" class="text-area" style="min-height:95px;" placeholder="HS1-RES...."></textarea>
+              </div>
+              <div class="action-row">
+                <button type="button" id="hs-rec-accept-btn" class="btn-accent">Verifieer SAS &amp; Activeer sessie in RAM</button>
+                <span id="hs-rec-accept-status" class="feedback-msg" aria-live="polite"></span>
+              </div>
+              <div id="hs-rec-sas-box" class="sas-box" hidden>
+                <div class="sas-label">SAS-verificatiecode (Ontvanger)</div>
+                <div id="hs-rec-sas-code" class="sas-code">000-000</div>
+                <div id="hs-rec-sas-hint" class="sas-hint">
+                  Vergelijk deze 6 cijfers mondeling of via een tweede kanaal met de Verzender.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB B: VERZENDER -->
+          <div id="hs-panel-sender" class="field-group" style="gap:0.9rem;" hidden>
+            <div class="sub-card">
+              <h3>Stap 2 — Verwerk verzoek van Ontvanger &amp; geef tijdelijke toegang</h3>
+              <p>
+                Plak de <code>HS1-REQ</code>-code van de Ontvanger en voer je eigen Keystring + Geheime sleutel in.
+                Alleen de Ontvanger met de bijbehorende privésleutel kan het antwoord openen.
+              </p>
+
+              <div class="field-group">
+                <label for="hs-snd-req-in">Verzoek van Ontvanger (<code>HS1-REQ...</code>)</label>
+                <textarea id="hs-snd-req-in" class="text-area" style="min-height:95px;" placeholder="HS1-REQ...."></textarea>
+              </div>
+
+              <div class="action-row">
+                <button type="button" id="hs-snd-load-creds-btn" class="btn-small btn-dark" hidden>
+                  Laad uit laatste Keystring / actieve sessie
+                </button>
+              </div>
+
+              <div class="form-grid">
+                <div class="field-group">
+                  <label for="hs-snd-ks">Keystring (<code>KS1...</code>)</label>
+                  <div class="input-with-toggle">
+                    <input type="password" id="hs-snd-ks" class="text-input mono" placeholder="KS1...." autocomplete="off">
+                    <button type="button" class="btn-small" data-toggle-pw="hs-snd-ks">Toon</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="hs-snd-secret">Geheime sleutel</label>
+                  <div class="input-with-toggle">
+                    <input type="password" id="hs-snd-secret" class="text-input" placeholder="Bijbehorende geheime sleutel" autocomplete="off">
+                    <button type="button" class="btn-small" data-toggle-pw="hs-snd-secret">Toon</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="hs-snd-ttl">Geldigheidsduur van de ontsleutel-sessie</label>
+                <select id="hs-snd-ttl" class="text-input">
+                  <option value="15">15 minuten</option>
+                  <option value="60" selected>1 uur</option>
+                  <option value="240">4 uur</option>
+                </select>
+              </div>
+
+              <div class="action-row">
+                <button type="button" id="hs-snd-gen-btn" class="btn-accent">Versleutel antwoord (HS1-RES) &amp; bereken SAS</button>
+                <span id="hs-snd-status" class="feedback-msg" aria-live="polite"></span>
+              </div>
+
+              <div id="hs-snd-result-box" class="field-group" style="gap:0.75rem;" hidden>
+                <div class="sas-box">
+                  <div class="sas-label">SAS-verificatiecode (Verzender)</div>
+                  <div id="hs-snd-sas-code" class="sas-code">000-000</div>
+                  <div class="sas-hint">
+                    Deel deze 6 cijfers via een tweede kanaal (telefoon/mondeling) om man-in-the-middle uit te sluiten.
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="hs-snd-res-out">Stuur deze <code>HS1-RES</code>-code terug naar de Ontvanger:</label>
+                  <textarea id="hs-snd-res-out" class="text-area" style="min-height:105px;" readonly></textarea>
+                  <div class="action-row">
+                    <button type="button" id="hs-snd-copy-res-btn" class="btn-dark">Kopieer HS1-RES</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
            4. DOCUMENTLEZER (#doc=filename)
            ==================================================================== -->
       <section id="reader-view" hidden aria-label="Documentlezer">
@@ -1075,11 +1340,13 @@ $$\\Delta(x) = -\\sum_{k=1}^{N} \\frac{2\\cos(\\gamma_k \\ln x)}{\\sqrt{x}}$$
       const listView = document.getElementById('list-view');
       const keystringView = document.getElementById('keystring-view');
       const encryptView = document.getElementById('encrypt-view');
+      const handshakeView = document.getElementById('handshake-view');
       const readerView = document.getElementById('reader-view');
 
       // Header knoppen
       const navKeystringBtn = document.getElementById('nav-keystring-btn');
       const navEncryptBtn = document.getElementById('nav-encrypt-btn');
+      const navHandshakeBtn = document.getElementById('nav-handshake-btn');
       const navDemoBtn = document.getElementById('nav-demo-btn');
       const navLockSessionBtn = document.getElementById('nav-lock-session-btn');
 
@@ -1118,6 +1385,44 @@ $$\\Delta(x) = -\\sum_{k=1}^{N} \\frac{2\\cos(\\gamma_k \\ln x)}{\\sqrt{x}}$$
       const encDownloadBtn = document.getElementById('enc-download-btn');
       const encCopyBtn = document.getElementById('enc-copy-btn');
 
+      // Paneel 3: Handshake (Verzender ↔ Ontvanger)
+      const hsBackBtn = document.getElementById('hs-back-btn');
+      const hsSimBtn = document.getElementById('hs-sim-btn');
+      const hsSimBox = document.getElementById('hs-sim-box');
+      const hsStep1 = document.getElementById('hs-step-1');
+      const hsStep2 = document.getElementById('hs-step-2');
+      const hsStep3 = document.getElementById('hs-step-3');
+      const hsTabReceiver = document.getElementById('hs-tab-receiver');
+      const hsTabSender = document.getElementById('hs-tab-sender');
+      const hsPanelReceiver = document.getElementById('hs-panel-receiver');
+      const hsPanelSender = document.getElementById('hs-panel-sender');
+
+      const hsRecLabel = document.getElementById('hs-rec-label');
+      const hsRecGenBtn = document.getElementById('hs-rec-gen-btn');
+      const hsRecResetBtn = document.getElementById('hs-rec-reset-btn');
+      const hsRecStatus = document.getElementById('hs-rec-status');
+      const hsRecReqBox = document.getElementById('hs-rec-req-box');
+      const hsRecReqOut = document.getElementById('hs-rec-req-out');
+      const hsRecCopyReqBtn = document.getElementById('hs-rec-copy-req-btn');
+      const hsRecResIn = document.getElementById('hs-rec-res-in');
+      const hsRecAcceptBtn = document.getElementById('hs-rec-accept-btn');
+      const hsRecAcceptStatus = document.getElementById('hs-rec-accept-status');
+      const hsRecSasBox = document.getElementById('hs-rec-sas-box');
+      const hsRecSasCode = document.getElementById('hs-rec-sas-code');
+      const hsRecSasHint = document.getElementById('hs-rec-sas-hint');
+
+      const hsSndReqIn = document.getElementById('hs-snd-req-in');
+      const hsSndLoadCredsBtn = document.getElementById('hs-snd-load-creds-btn');
+      const hsSndKs = document.getElementById('hs-snd-ks');
+      const hsSndSecret = document.getElementById('hs-snd-secret');
+      const hsSndTtl = document.getElementById('hs-snd-ttl');
+      const hsSndGenBtn = document.getElementById('hs-snd-gen-btn');
+      const hsSndStatus = document.getElementById('hs-snd-status');
+      const hsSndResultBox = document.getElementById('hs-snd-result-box');
+      const hsSndSasCode = document.getElementById('hs-snd-sas-code');
+      const hsSndResOut = document.getElementById('hs-snd-res-out');
+      const hsSndCopyResBtn = document.getElementById('hs-snd-copy-res-btn');
+
       // Documentlezer
       const readerBackBtn = document.getElementById('reader-back-btn');
       const copyAllLatexBtn = document.getElementById('copy-all-latex-btn');
@@ -1150,7 +1455,9 @@ $$\\Delta(x) = -\\sum_{k=1}^{N} \\frac{2\\cos(\\gamma_k \\ln x)}{\\sqrt{x}}$$
          APPLICATIESTATE (ALLEEN IN RAM)
          ====================================================================== */
       let allFiles = [];
-      let sessionKeyring = null; // { keystring, sleutel, signer, ksHash }
+      let sessionKeyring = null; // { keystring, sleutel, signer, ksHash, exp? }
+      let sessionExpiryTimer = null;
+      let receiverEphemeral = null; // { keyPair, pubJwk, nonce, label }
       let lastGenerated = null;  // { keystring, sleutel, signer, ksHash }
       let revealTimer = null;
       let loadedEncryptFileName = 'document.md';
@@ -1216,9 +1523,58 @@ $$\\Delta(x) = -\\sum_{k=1}^{N} \\frac{2\\cos(\\gamma_k \\ln x)}{\\sqrt{x}}$$
       };
 
       const updateSessionUi = () => {
+        if (sessionKeyring && sessionKeyring.exp && Date.now() >= sessionKeyring.exp) {
+          lockEverythingNow();
+          return;
+        }
         navLockSessionBtn.hidden = !sessionKeyring;
         if (sessionKeyring) {
-          navLockSessionBtn.textContent = `Sessie-keyring vergrendelen (${sessionKeyring.signer})`;
+          let expLabel = '';
+          if (sessionKeyring.exp) {
+            const minsLeft = Math.max(1, Math.ceil((sessionKeyring.exp - Date.now()) / 60000));
+            expLabel = ` · nog ${minsLeft} min`;
+          }
+          navLockSessionBtn.textContent = `Sessie-keyring vergrendelen (${sessionKeyring.signer}${expLabel})`;
+        }
+        hsSndLoadCredsBtn.hidden = !(lastGenerated || sessionKeyring);
+      };
+
+      const scheduleSessionExpiry = () => {
+        clearInterval(sessionExpiryTimer);
+        sessionExpiryTimer = null;
+        if (sessionKeyring && sessionKeyring.exp) {
+          sessionExpiryTimer = setInterval(() => {
+            if (!sessionKeyring || !sessionKeyring.exp || Date.now() >= sessionKeyring.exp) {
+              lockEverythingNow();
+            } else {
+              updateSessionUi();
+            }
+          }, 15000);
+        }
+      };
+
+      const setHandshakeStepper = (stepNum) => {
+        const steps = [hsStep1, hsStep2, hsStep3];
+        steps.forEach((el, idx) => {
+          const n = idx + 1;
+          el.classList.remove('active', 'done');
+          if (n < stepNum) el.classList.add('done');
+          else if (n === stepNum) el.classList.add('active');
+        });
+      };
+
+      const showView = (viewName) => {
+        listView.hidden = viewName !== 'list';
+        keystringView.hidden = viewName !== 'keystring';
+        encryptView.hidden = viewName !== 'encrypt';
+        handshakeView.hidden = viewName !== 'handshake';
+        readerView.hidden = viewName !== 'reader';
+
+        navKeystringBtn.classList.toggle('btn-active', viewName === 'keystring');
+        navEncryptBtn.classList.toggle('btn-active', viewName === 'encrypt');
+        navHandshakeBtn.classList.toggle('btn-active', viewName === 'handshake');
+        if (viewName === 'handshake') {
+          hsSndLoadCredsBtn.hidden = !(lastGenerated || sessionKeyring);
         }
       };
 
@@ -1449,6 +1805,225 @@ $$\\Delta(x) = -\\sum_{k=1}^{N} \\frac{2\\cos(\\gamma_k \\ln x)}{\\sqrt{x}}$$
         } catch (_) {
           throw new Error('Ontsleuteling mislukt: onjuiste sleutel of beschadigde ciphertext.');
         }
+      };
+
+      /* ======================================================================
+         HANDSHAKE-PROTOCOL (ECDH P-256 + HKDF-SHA256 + AES-256-GCM + 6-CIJFER SAS)
+         ====================================================================== */
+      const encodeJsonB64Url = (obj) => bytesToBase64Url(utf8Encoder.encode(JSON.stringify(obj)));
+
+      const decodeJsonB64Url = (b64) => JSON.parse(utf8Decoder.decode(base64UrlToBytes(b64)));
+
+      const canonicalPubJwk = (jwk) => ({
+        kty: jwk.kty,
+        crv: jwk.crv,
+        x: jwk.x,
+        y: jwk.y
+      });
+
+      const generateEcdhKeyPair = async () => {
+        assertCrypto();
+        const keyPair = await crypto.subtle.generateKey(
+          { name: 'ECDH', namedCurve: 'P-256' },
+          true,
+          ['deriveBits']
+        );
+        const pubJwk = canonicalPubJwk(await crypto.subtle.exportKey('jwk', keyPair.publicKey));
+        return { keyPair, pubJwk };
+      };
+
+      const importEcdhPublicKey = async (pubJwk) => {
+        assertCrypto();
+        if (!pubJwk || pubJwk.kty !== 'EC' || pubJwk.crv !== 'P-256' || !pubJwk.x || !pubJwk.y) {
+          throw new Error('Ongeldige ECDH P-256 publieke sleutel.');
+        }
+        return crypto.subtle.importKey(
+          'jwk',
+          { kty: 'EC', crv: 'P-256', x: pubJwk.x, y: pubJwk.y, ext: true },
+          { name: 'ECDH', namedCurve: 'P-256' },
+          false,
+          []
+        );
+      };
+
+      const deriveHandshakeMaterial = async (myPrivateKey, peerPubJwk, myPubJwk, reqNonce, saltBytes, isSender) => {
+        assertCrypto();
+        const peerPubKey = await importEcdhPublicKey(peerPubJwk);
+        const sharedBits = await crypto.subtle.deriveBits(
+          { name: 'ECDH', public: peerPubKey },
+          myPrivateKey,
+          256
+        );
+        const sharedBytes = new Uint8Array(sharedBits);
+
+        // HKDF-SHA256 -> eenmalige AES-256-GCM sleutel
+        const hkdfBase = await crypto.subtle.importKey('raw', sharedBytes, 'HKDF', false, ['deriveKey']);
+        const aesKey = await crypto.subtle.deriveKey(
+          {
+            name: 'HKDF',
+            hash: 'SHA-256',
+            salt: saltBytes,
+            info: utf8Encoder.encode(`MDDOC-HS1-AES256GCM|${reqNonce}`)
+          },
+          hkdfBase,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+
+        // Deterministische 6-cijferige SAS-verificatiecode (identiek bij Verzender en Ontvanger)
+        const recPub = isSender ? peerPubJwk : myPubJwk;
+        const sndPub = isSender ? myPubJwk : peerPubJwk;
+        const sasInput = utf8Encoder.encode([
+          'MDDOC-HS1-SAS',
+          bytesToBase64Url(sharedBytes),
+          reqNonce,
+          bytesToBase64Url(saltBytes),
+          recPub.x,
+          recPub.y,
+          sndPub.x,
+          sndPub.y
+        ].join('|'));
+        const sasDigest = new Uint8Array(await crypto.subtle.digest('SHA-256', sasInput));
+        const num = ((sasDigest[0] << 24) | (sasDigest[1] << 16) | (sasDigest[2] << 8) | sasDigest[3]) >>> 0;
+        const digits = String(num % 1000000).padStart(6, '0');
+        const sasCode = `${digits.slice(0, 3)}-${digits.slice(3, 6)}`;
+
+        return { aesKey, sasCode };
+      };
+
+      const createHandshakeRequest = async (labelRaw) => {
+        const { keyPair, pubJwk } = await generateEcdhKeyPair();
+        const nonce = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(16)));
+        const label = sanitizeSigner(labelRaw || 'ontvanger') || 'ontvanger';
+        const reqObj = { v: 1, alg: 'ECDH-P256', pub: pubJwk, nonce, label };
+        const reqToken = `HS1-REQ.${encodeJsonB64Url(reqObj)}`;
+        return { keyPair, pubJwk, nonce, label, reqToken };
+      };
+
+      const parseHandshakeToken = (rawToken, expectedPrefix) => {
+        const clean = String(rawToken || '').trim();
+        if (!clean.startsWith(`${expectedPrefix}.`)) {
+          throw new Error(`Ongeldig pakket (moet beginnen met ${expectedPrefix}.).`);
+        }
+        const b64 = clean.slice(expectedPrefix.length + 1).trim();
+        try {
+          const obj = decodeJsonB64Url(b64);
+          if (!obj || obj.v !== 1 || !obj.pub) {
+            throw new Error('Ontbrekende velden in Handshake-pakket.');
+          }
+          return obj;
+        } catch (_) {
+          throw new Error(`Kon ${expectedPrefix}-pakket niet decoderen.`);
+        }
+      };
+
+      const createHandshakeResponse = async (reqTokenRaw, sleutel, keystring, ttlMinutes) => {
+        const reqObj = parseHandshakeToken(reqTokenRaw, 'HS1-REQ');
+        if (!reqObj.nonce) throw new Error('Nonce ontbreekt in HS1-REQ.');
+
+        const verdict = await verifyKeystring(sleutel, keystring);
+        if (!verdict.valid) throw new Error(verdict.reason);
+
+        const ksClean = keystring.trim();
+        const ksHash = await computeKeystringFingerprint(ksClean);
+        const { keyPair: sndKeys, pubJwk: sndPub } = await generateEcdhKeyPair();
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+
+        const { aesKey, sasCode } = await deriveHandshakeMaterial(
+          sndKeys.privateKey,
+          reqObj.pub,
+          sndPub,
+          reqObj.nonce,
+          salt,
+          true
+        );
+
+        const exp = Date.now() + Number(ttlMinutes) * 60 * 1000;
+        const secretPayload = {
+          keystring: ksClean,
+          sleutel,
+          signer: verdict.signer,
+          ksHash,
+          exp
+        };
+
+        const cipherBuf = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          aesKey,
+          utf8Encoder.encode(JSON.stringify(secretPayload))
+        );
+
+        const resObj = {
+          v: 1,
+          alg: 'ECDH-P256-HKDF-AES256GCM',
+          pub: sndPub,
+          nonce: reqObj.nonce,
+          salt: bytesToBase64Url(salt),
+          iv: bytesToBase64Url(iv),
+          ct: bytesToBase64Url(cipherBuf),
+          signer: verdict.signer,
+          exp
+        };
+
+        return {
+          resToken: `HS1-RES.${encodeJsonB64Url(resObj)}`,
+          sasCode,
+          signer: verdict.signer,
+          reqLabel: reqObj.label || 'ontvanger',
+          exp
+        };
+      };
+
+      const acceptHandshakeResponse = async (resTokenRaw, ephemeralState) => {
+        if (!ephemeralState || !ephemeralState.keyPair) {
+          throw new Error('Geen actief eenmalig sleutelpaar in RAM. Genereer eerst Stap 1 (HS1-REQ).');
+        }
+        const resObj = parseHandshakeToken(resTokenRaw, 'HS1-RES');
+        if (resObj.nonce !== ephemeralState.nonce) {
+          throw new Error('Dit HS1-RES pakket hoort niet bij jouw huidige HS1-REQ verzoek (nonce wijkt af).');
+        }
+        const saltBytes = base64UrlToBytes(resObj.salt);
+        const ivBytes = base64UrlToBytes(resObj.iv);
+        const ctBytes = base64UrlToBytes(resObj.ct);
+
+        const { aesKey, sasCode } = await deriveHandshakeMaterial(
+          ephemeralState.keyPair.privateKey,
+          resObj.pub,
+          ephemeralState.pubJwk,
+          ephemeralState.nonce,
+          saltBytes,
+          false
+        );
+
+        let decrypted;
+        try {
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ivBytes }, aesKey, ctBytes);
+          decrypted = JSON.parse(utf8Decoder.decode(plainBuf));
+        } catch (_) {
+          throw new Error('Ontsleuteling van HS1-RES mislukt (verkeerde sleutel of aangepast pakket).');
+        }
+
+        if (!decrypted.exp || Date.now() >= decrypted.exp) {
+          throw new Error('Deze ontsleutel-sessie is reeds verlopen.');
+        }
+
+        const verdict = await verifyKeystring(decrypted.sleutel, decrypted.keystring);
+        if (!verdict.valid) {
+          throw new Error(`Ontvangen Keystring is ongeldig: ${verdict.reason}`);
+        }
+
+        return {
+          session: {
+            keystring: decrypted.keystring,
+            sleutel: decrypted.sleutel,
+            signer: verdict.signer,
+            ksHash: decrypted.ksHash,
+            exp: decrypted.exp
+          },
+          sasCode
+        };
       };
 
       /* ======================================================================
@@ -1994,8 +2569,16 @@ $$\\Delta(x) = -\\sum_{k=1}^{N} \\frac{2\\cos(\\gamma_k \\ln x)}{\\sqrt{x}}$$
       };
 
       const lockEverythingNow = () => {
+        clearInterval(sessionExpiryTimer);
+        sessionExpiryTimer = null;
         sessionKeyring = null;
+        receiverEphemeral = null;
         activeDemoCreds = null;
+        hsRecReqBox.hidden = true;
+        hsRecReqOut.value = '';
+        hsRecSasBox.hidden = true;
+        hsSimBox.hidden = true;
+        setHandshakeStepper(1);
         updateSessionUi();
         if (!readerView.hidden && currentVaultPayload) {
           showVaultLockScreen(currentDocName, currentVaultPayload, false);
@@ -2131,11 +2714,13 @@ $$\\Delta(x) = -\\sum_{k=1}^{N} \\frac{2\\cos(\\gamma_k \\ln x)}{\\sqrt{x}}$$
          ====================================================================== */
       navKeystringBtn.addEventListener('click', () => showView('keystring'));
       navEncryptBtn.addEventListener('click', () => showView('encrypt'));
+      navHandshakeBtn.addEventListener('click', () => showView('handshake'));
       navDemoBtn.addEventListener('click', openEncryptedDemo);
       navLockSessionBtn.addEventListener('click', lockEverythingNow);
 
       ksBackBtn.addEventListener('click', () => showView('list'));
       encBackBtn.addEventListener('click', () => showView('list'));
+      hsBackBtn.addEventListener('click', () => showView('list'));
       readerBackBtn.addEventListener('click', closeReaderToList);
 
       filterInput.addEventListener('input', applyFilter);
@@ -2278,6 +2863,170 @@ $$\\Delta(x) = -\\sum_{k=1}^{N} \\frac{2\\cos(\\gamma_k \\ln x)}{\\sqrt{x}}$$
         const ok = copyTextSafe(lastEncryptedMd);
         encStatusEl.classList.toggle('ok', ok);
         encStatusEl.textContent = ok ? 'Versleutelde .md-broncode gekopieerd.' : 'Kopiëren mislukt.';
+      });
+
+      /* ======================================================================
+         EVENT LISTENERS — PANEEL 3: ONTSLEUTEL-SESSIE (HANDSHAKE)
+         ====================================================================== */
+      const switchHandshakeRole = (role) => {
+        const isRec = role === 'receiver';
+        hsTabReceiver.classList.toggle('active', isRec);
+        hsTabReceiver.setAttribute('aria-selected', String(isRec));
+        hsTabSender.classList.toggle('active', !isRec);
+        hsTabSender.setAttribute('aria-selected', String(!isRec));
+        hsPanelReceiver.hidden = !isRec;
+        hsPanelSender.hidden = isRec;
+        if (!isRec) {
+          hsSndLoadCredsBtn.hidden = !(lastGenerated || sessionKeyring);
+        }
+      };
+
+      hsTabReceiver.addEventListener('click', () => switchHandshakeRole('receiver'));
+      hsTabSender.addEventListener('click', () => switchHandshakeRole('sender'));
+
+      // Ontvanger Stap 1: Genereer HS1-REQ
+      hsRecGenBtn.addEventListener('click', async () => {
+        hsRecStatus.classList.remove('ok');
+        hsRecStatus.textContent = 'Eenmalig ECDH P-256 sleutelpaar genereren...';
+        try {
+          const req = await createHandshakeRequest(hsRecLabel.value);
+          receiverEphemeral = {
+            keyPair: req.keyPair,
+            pubJwk: req.pubJwk,
+            nonce: req.nonce,
+            label: req.label
+          };
+          hsRecReqOut.value = req.reqToken;
+          hsRecReqBox.hidden = false;
+          hsRecSasBox.hidden = true;
+          hsRecAcceptStatus.textContent = '';
+          setHandshakeStepper(2);
+          hsRecStatus.classList.add('ok');
+          hsRecStatus.textContent = 'HS1-REQ aangemaakt. Privésleutel blijft strikt in RAM.';
+        } catch (err) {
+          hsRecStatus.textContent = `Fout: ${err.message}`;
+        }
+      });
+
+      hsRecResetBtn.addEventListener('click', () => {
+        receiverEphemeral = null;
+        hsRecReqOut.value = '';
+        hsRecReqBox.hidden = true;
+        hsRecResIn.value = '';
+        hsRecSasBox.hidden = true;
+        hsRecAcceptStatus.textContent = '';
+        setHandshakeStepper(1);
+        hsRecStatus.classList.add('ok');
+        hsRecStatus.textContent = 'Eenmalig ECDH-sleutelpaar gewist uit RAM.';
+      });
+
+      hsRecCopyReqBtn.addEventListener('click', () => {
+        if (!hsRecReqOut.value) return;
+        const ok = copyTextSafe(hsRecReqOut.value);
+        hsRecStatus.classList.toggle('ok', ok);
+        hsRecStatus.textContent = ok ? 'HS1-REQ gekopieerd naar klembord.' : 'Kopiëren mislukt.';
+      });
+
+      // Verzender Stap 2: Laad laatste Keystring / actieve sessie
+      hsSndLoadCredsBtn.addEventListener('click', () => {
+        const src = sessionKeyring || lastGenerated;
+        if (!src) return;
+        hsSndKs.value = src.keystring;
+        hsSndSecret.value = src.sleutel;
+        hsSndStatus.classList.add('ok');
+        hsSndStatus.textContent = `Keystring van "${src.signer}" geladen uit RAM.`;
+      });
+
+      // Verzender Stap 2: Genereer HS1-RES + SAS
+      hsSndGenBtn.addEventListener('click', async () => {
+        hsSndStatus.classList.remove('ok');
+        const reqToken = hsSndReqIn.value.trim();
+        const ks = hsSndKs.value.trim();
+        const secret = hsSndSecret.value;
+        const ttl = Number(hsSndTtl.value) || 60;
+
+        if (!reqToken || !ks || !secret) {
+          hsSndStatus.textContent = 'Vul HS1-REQ, Keystring (KS1...) en Geheime sleutel in.';
+          return;
+        }
+
+        hsSndStatus.textContent = 'Keystring verifiëren en ECDH/HKDF-antwoord versleutelen...';
+        try {
+          const res = await createHandshakeResponse(reqToken, secret, ks, ttl);
+          hsSndSasCode.textContent = res.sasCode;
+          hsSndResOut.value = res.resToken;
+          hsSndResultBox.hidden = false;
+          setHandshakeStepper(2);
+          hsSndStatus.classList.add('ok');
+          hsSndStatus.textContent = `HS1-RES gereed voor "${res.reqLabel}" (geldig tot ${new Date(res.exp).toLocaleTimeString('nl-NL')}).`;
+        } catch (err) {
+          hsSndStatus.textContent = `Geweigerd: ${err.message}`;
+        }
+      });
+
+      hsSndCopyResBtn.addEventListener('click', () => {
+        if (!hsSndResOut.value) return;
+        const ok = copyTextSafe(hsSndResOut.value);
+        hsSndStatus.classList.toggle('ok', ok);
+        hsSndStatus.textContent = ok ? 'HS1-RES gekopieerd naar klembord.' : 'Kopiëren mislukt.';
+      });
+
+      // Ontvanger Stap 3: Accepteer HS1-RES & activeer sessie-keyring in RAM
+      hsRecAcceptBtn.addEventListener('click', async () => {
+        hsRecAcceptStatus.classList.remove('ok');
+        const resToken = hsRecResIn.value.trim();
+        if (!resToken) {
+          hsRecAcceptStatus.textContent = 'Plak eerst het HS1-RES pakket van de Verzender.';
+          return;
+        }
+
+        hsRecAcceptStatus.textContent = 'ECDH-geheim afleiden, SAS berekenen en sessie laden...';
+        try {
+          const { session, sasCode } = await acceptHandshakeResponse(resToken, receiverEphemeral);
+          sessionKeyring = session;
+          receiverEphemeral = null; // Eenmalige privésleutel direct wissen na voltooiing
+          scheduleSessionExpiry();
+          updateSessionUi();
+
+          hsRecSasCode.textContent = sasCode;
+          hsRecSasHint.textContent = `Sessie van "${session.signer}" actief in RAM tot ${new Date(session.exp).toLocaleTimeString('nl-NL')}. Ruwe sleutel blijft verborgen.`;
+          hsRecSasBox.hidden = false;
+          hsRecResIn.value = '';
+          setHandshakeStepper(3);
+          hsRecAcceptStatus.classList.add('ok');
+          hsRecAcceptStatus.textContent = 'Handshake voltooid! Je kunt nu versleutelde documenten met 1 klik openen.';
+        } catch (err) {
+          hsRecAcceptStatus.textContent = `Geweigerd: ${err.message}`;
+        }
+      });
+
+      // Lokale 1-klik Handshake-simulatie (Verzender ↔ Ontvanger)
+      hsSimBtn.addEventListener('click', async () => {
+        hsSimBox.hidden = false;
+        hsSimBox.textContent = 'Lokale ECDH P-256 + HKDF-SHA256 Handshake uitvoeren...';
+        try {
+          assertCrypto();
+          const randBytes = crypto.getRandomValues(new Uint8Array(12));
+          const demoSecret = `sim-${bytesToBase64Url(randBytes)}`;
+          const created = await createKeystring('simulatie-verzender', demoSecret);
+
+          // 1. Ontvanger maakt HS1-REQ
+          const req = await createHandshakeRequest('simulatie-ontvanger');
+          // 2. Verzender maakt HS1-RES + SAS
+          const res = await createHandshakeResponse(req.reqToken, demoSecret, created.keystring, 15);
+          // 3. Ontvanger accepteert HS1-RES + berekent SAS
+          const accepted = await acceptHandshakeResponse(res.resToken, req);
+
+          sessionKeyring = accepted.session;
+          scheduleSessionExpiry();
+          updateSessionUi();
+          setHandshakeStepper(3);
+
+          const sasMatch = res.sasCode === accepted.sasCode;
+          hsSimBox.textContent = `Simulatie geslaagd! Verzender SAS: ${res.sasCode} · Ontvanger SAS: ${accepted.sasCode} (${sasMatch ? 'EXACT GELIJK' : 'AFWIJKEND'}) · Tijdelijke demo-sessie (15 min) actief in RAM voor "${accepted.session.signer}".`;
+        } catch (err) {
+          hsSimBox.textContent = `Simulatie mislukt: ${err.message}`;
+        }
       });
 
       /* ======================================================================
