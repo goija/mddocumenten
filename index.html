@@ -3,18 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MD Documenten — goija/mddocumenten</title>
+  <title>MD Documenten — Versleuteld Archief (goija/mddocumenten)</title>
   <style>
     :root {
-      --bg: #FFFFFF;
-      --surface: #FAFAFA;
+      --bg: #ffffff;
+      --surface: #fafafa;
       --text: #111111;
-      --muted: #4A4A4A;
+      --muted: #555555;
       --accent: #A31C1C;
-      --accent-hover: #7A1414;
-      --border: #D4D4D4;
+      --accent-hover: #7d1414;
+      --border: #dcdcdc;
+      --ok-bg: #f1f8f4;
+      --ok-border: #1e6b3b;
+      --ok-text: #14532d;
+      --warn-bg: #fffbeb;
+      --warn-border: #b45309;
+      --warn-text: #78350f;
       --base-font: 19px;
-      --radius: 6px;
+      --radius: 8px;
     }
 
     *,
@@ -34,31 +40,39 @@
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 900px;
+      max-width: 940px;
       margin: 0 auto;
-      padding: 1.75rem 1.25rem 3rem;
+      padding: 1.75rem 1.25rem 3.25rem;
     }
 
     /* Header */
     header {
       border-bottom: 3px solid var(--accent);
-      padding-bottom: 1rem;
+      padding-bottom: 1.1rem;
       margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .header-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-end;
-      gap: 1rem;
+      align-items: flex-start;
+      gap: 0.85rem;
     }
 
     header h1 {
       margin: 0;
       font-size: 1.55rem;
-      line-height: 1.25;
+      line-height: 1.22;
       color: var(--text);
+      letter-spacing: -0.01em;
     }
 
     header p {
@@ -67,7 +81,7 @@
       color: var(--muted);
     }
 
-    .header-actions {
+    .header-nav {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -78,14 +92,16 @@
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
+      flex-shrink: 0;
     }
 
+    /* Knoppen & links */
     button,
     .btn-link {
       font-family: inherit;
       font-size: 0.8rem;
       font-weight: 600;
-      padding: 0.42rem 0.72rem;
+      padding: 0.48rem 0.78rem;
       background: var(--bg);
       color: var(--text);
       border: 1.5px solid var(--border);
@@ -94,6 +110,7 @@
       text-decoration: none;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.35rem;
       line-height: 1.2;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -105,12 +122,18 @@
     .btn-link:focus-visible {
       border-color: var(--accent);
       color: var(--accent);
-      outline: none;
+      outline: 2px solid transparent;
+    }
+
+    button:focus-visible,
+    .btn-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .btn-accent {
       background-color: var(--accent);
-      color: #FFFFFF;
+      color: #ffffff;
       border-color: var(--accent);
     }
 
@@ -118,28 +141,67 @@
     .btn-accent:focus-visible {
       background-color: var(--accent-hover);
       border-color: var(--accent-hover);
-      color: #FFFFFF;
+      color: #ffffff;
     }
 
     .btn-dark {
       background-color: #111111;
-      color: #FFFFFF;
+      color: #ffffff;
       border-color: #111111;
     }
 
     .btn-dark:hover,
     .btn-dark:focus-visible {
-      background-color: #2B2B2B;
-      border-color: #2B2B2B;
-      color: #FFFFFF;
+      background-color: #2e2e2e;
+      border-color: #2e2e2e;
+      color: #ffffff;
     }
 
     .btn-small {
       font-size: 0.72rem;
-      padding: 0.25rem 0.55rem;
+      padding: 0.28rem 0.58rem;
     }
 
-    /* Werkbalk overzicht */
+    .btn-active {
+      border-color: var(--accent);
+      background-color: #fdf2f2;
+      color: var(--accent);
+    }
+
+    /* Waarschuwings- en statusbalken */
+    .banner {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background-color: var(--surface);
+      font-size: 0.84rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .banner-warn {
+      background-color: var(--warn-bg);
+      border-color: #f3d7a0;
+      border-left-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .banner-ok {
+      background-color: var(--ok-bg);
+      border-color: #b7dfc6;
+      border-left-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .banner-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* Formulieren & invoervelden */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -153,7 +215,7 @@
     .text-area {
       font-family: inherit;
       font-size: 0.86rem;
-      padding: 0.5rem 0.75rem;
+      padding: 0.52rem 0.75rem;
       border: 1.5px solid var(--border);
       border-radius: var(--radius);
       color: var(--text);
@@ -168,17 +230,13 @@
       width: 100%;
     }
 
-    .text-input-inline {
-      flex: 1 1 200px;
-      width: auto;
-    }
-
     .text-area {
       width: 100%;
-      min-height: 140px;
+      min-height: 155px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.78rem;
       resize: vertical;
+      line-height: 1.45;
     }
 
     .search-input:focus,
@@ -188,10 +246,20 @@
       border-color: var(--accent);
     }
 
+    .input-with-toggle {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    .input-with-toggle .text-input {
+      flex: 1 1 auto;
+    }
+
     .status {
       font-size: 0.84rem;
       color: var(--muted);
-      margin: 0 0 1rem;
+      margin: 0 0 0.9rem;
     }
 
     /* Documentenlijst */
@@ -209,7 +277,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
-      padding: 0.85rem 0.5rem;
+      padding: 0.85rem 0.55rem;
       transition: background-color 0.15s ease;
     }
 
@@ -249,7 +317,7 @@
 
     .badge {
       display: inline-block;
-      padding: 0.15rem 0.45rem;
+      padding: 0.16rem 0.46rem;
       border-radius: 4px;
       font-weight: 700;
       font-size: 0.68rem;
@@ -258,17 +326,17 @@
     }
 
     .badge-md {
-      background-color: #EFEFEF;
+      background-color: #efefef;
       color: var(--text);
       border: 1px solid var(--border);
     }
 
-    .badge-enc {
+    .badge-lock {
       background-color: #111111;
-      color: #FFFFFF;
+      color: #ffffff;
     }
 
-    /* Lezer & Panelen */
+    /* Panelen & Lezer */
     .reader-bar {
       display: flex;
       flex-wrap: wrap;
@@ -292,11 +360,11 @@
       border: 1px solid var(--border);
       border-left: 4px solid #111111;
       border-radius: var(--radius);
-      padding: 1.1rem 1.2rem;
-      margin-bottom: 1.2rem;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.25rem;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.9rem;
     }
 
     .panel-box.accent-border {
@@ -318,7 +386,7 @@
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 0.75rem;
+      gap: 0.8rem;
     }
 
     .field-group {
@@ -337,7 +405,15 @@
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
       cursor: pointer;
     }
 
@@ -348,49 +424,6 @@
       align-items: center;
     }
 
-    /* Zwartlak-balk */
-    .redact-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      padding: 0.85rem 1rem;
-      margin-bottom: 1.15rem;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid #000000;
-      border-radius: var(--radius);
-      font-size: 0.82rem;
-    }
-
-    .redact-bar.unlocked {
-      border-left-color: var(--accent);
-      background-color: #FDF5F5;
-    }
-
-    .lock-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.25rem 0.6rem;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: 0.76rem;
-      background-color: #000000;
-      color: #FFFFFF;
-    }
-
-    .lock-badge.unlocked {
-      background-color: var(--accent);
-    }
-
-    .unlock-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem;
-      padding-top: 0.65rem;
-      border-top: 1px solid var(--border);
-      align-items: center;
-    }
-
     .feedback-msg {
       font-size: 0.8rem;
       font-weight: 600;
@@ -398,8 +431,30 @@
       margin: 0;
     }
 
-    .feedback-ok {
-      color: #166534;
+    .feedback-msg.ok {
+      color: var(--ok-text);
+    }
+
+    .checklist {
+      margin: 0;
+      padding: 0.75rem 1rem 0.75rem 2rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .checklist li {
+      margin-bottom: 0.3rem;
+    }
+
+    .checklist li:last-child {
+      margin-bottom: 0;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     /* Zwartgelakte persoonsgegevens & Keystring */
@@ -419,7 +474,7 @@
     .keystring-display {
       background-color: #000000;
       color: #000000;
-      padding: 0.75rem 0.9rem;
+      padding: 0.8rem 0.95rem;
       border-radius: var(--radius);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.78rem;
@@ -431,7 +486,7 @@
 
     .keystring-display.revealed {
       background-color: #111111;
-      color: #FFFFFF;
+      color: #ffffff;
       user-select: text;
       -webkit-user-select: text;
     }
@@ -449,7 +504,7 @@
     .md-content h4 {
       color: var(--text);
       line-height: 1.3;
-      margin-top: 1.55rem;
+      margin-top: 1.5rem;
       margin-bottom: 0.6rem;
     }
 
@@ -465,6 +520,14 @@
       color: var(--accent);
       border-bottom: 1px solid var(--border);
       padding-bottom: 0.25rem;
+    }
+
+    .md-content h3 {
+      font-size: 1.06rem;
+    }
+
+    .md-content h4 {
+      font-size: 0.96rem;
     }
 
     .md-content p {
@@ -578,7 +641,7 @@
     .math-block-src {
       margin-top: 0.6rem;
       padding: 0.6rem 0.75rem;
-      background-color: #FFFFFF;
+      background-color: #ffffff;
       border: 1px solid var(--border);
       border-radius: 4px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -590,10 +653,10 @@
     .math-inline {
       font-family: Georgia, "Times New Roman", serif;
       font-size: 1.04em;
-      padding: 0.05rem 0.25rem;
+      padding: 0.05rem 0.26rem;
       border-radius: 4px;
-      background-color: #F6F0F0;
-      border: 1px solid #E6D2D2;
+      background-color: #f8f1f1;
+      border: 1px solid #e6d2d2;
       cursor: pointer;
       display: inline-block;
       line-height: 1.3;
@@ -601,7 +664,7 @@
 
     .math-inline:hover {
       border-color: var(--accent);
-      background-color: #F2E2E2;
+      background-color: #f3e4e4;
     }
 
     .math-frac {
@@ -626,7 +689,7 @@
     .math-op-big {
       font-size: 1.35em;
       vertical-align: -0.1em;
-      margin-right: 0.1em;
+      margin-right: 0.08em;
     }
 
     .error-box {
@@ -658,10 +721,19 @@
       text-decoration: underline;
     }
 
+    @media (max-width: 640px) {
+      .container {
+        padding: 1.2rem 0.9rem 2.5rem;
+      }
+      header h1 {
+        font-size: 1.35rem;
+      }
+    }
+
     @media print {
-      .header-actions,
+      header,
       .reader-bar,
-      .redact-bar,
+      .banner,
       .math-block-tools,
       .panel-box,
       footer {
@@ -676,34 +748,46 @@
 </head>
 <body>
   <div class="container">
+    <!-- HEADER & NAVIGATIE -->
     <header>
-      <div>
-        <h1>MD Documenten — goija/mddocumenten</h1>
-        <p>Overzicht van Markdown-documenten (<code>.md</code>) op Vercel &amp; GitHub — met offline LaTeX, zwartlak en encryptie</p>
-      </div>
-      <div class="header-actions">
+      <div class="header-top">
+        <div>
+          <h1>MD Documenten — Versleuteld Archief</h1>
+          <p>goija/mddocumenten &middot; Versleuteld op GitHub, alleen te openen met Keystring + Sleutel</p>
+        </div>
         <div class="font-controls" aria-label="Tekstgrootte aanpassen">
           <button type="button" id="font-dec" aria-label="Kleiner lettertype">A-</button>
-          <button type="button" id="font-reset" aria-label="Standaard lettertype">A</button>
+          <button type="button" id="font-reset" aria-label="Standaard lettertype 19px">A</button>
           <button type="button" id="font-inc" aria-label="Groter lettertype">A+</button>
         </div>
-        <button type="button" id="open-encrypt-btn" class="btn-accent">Versleutel .md</button>
-        <button type="button" id="open-keystring-btn" class="btn-dark">Keystring &amp; Sleutel</button>
       </div>
+
+      <nav class="header-nav" aria-label="Hoofdacties">
+        <button type="button" id="nav-keystring-btn" class="btn-dark">1. Keystring aanmaken</button>
+        <button type="button" id="nav-encrypt-btn" class="btn-accent">2. .md versleutelen voor GitHub</button>
+        <button type="button" id="nav-demo-btn">Voorbeeld (.md versleuteld)</button>
+        <button type="button" id="nav-lock-session-btn" class="btn-accent" hidden>Sessie-keyring vergrendelen</button>
+      </nav>
     </header>
 
+    <!-- Waarschuwing indien Web Crypto API ontbreekt -->
+    <div id="crypto-warning" class="banner banner-warn" hidden role="alert">
+      <strong>Let op:</strong> De Web Crypto API (<code>crypto.subtle</code>) is in deze omgeving niet beschikbaar. Open deze pagina via <strong>HTTPS</strong> (zoals <code>https://mddocumenten.vercel.app/</code>) of <code>localhost</code> om te kunnen versleutelen en ontsleutelen.
+    </div>
+
     <main>
-      <!-- 1. OVERZICHTSWEERGAVE -->
+      <!-- ====================================================================
+           1. OVERZICHTSWEERGAVE (REPOSITORY DOCUMENTENLIJST)
+           ==================================================================== -->
       <section id="list-view" aria-label="Overzicht van Markdown-documenten">
         <div class="toolbar">
           <input
             type="search"
             id="filter-input"
             class="search-input"
-            placeholder="Filter MD-documenten op naam..."
-            aria-label="Filter MD-documenten op naam"
+            placeholder="Filter .md-documenten op naam..."
+            aria-label="Filter .md-documenten op naam"
           >
-          <button type="button" id="open-demo-btn" class="btn-accent">Open voorbeeld (.md met LaTeX)</button>
           <button type="button" id="refresh-btn">Lijst vernieuwen</button>
         </div>
 
@@ -714,164 +798,225 @@
         </nav>
       </section>
 
-      <!-- 2. KEYSTRING & SLEUTELBEHEER -->
-      <section id="keystring-view" hidden aria-label="Keystring en sleutelbeheer">
+      <!-- ====================================================================
+           2. PANEEL 1 — KEYSTRING AANMAKEN (KEYRING)
+           ==================================================================== -->
+      <section id="keystring-view" hidden aria-label="Keystring aanmaken">
         <div class="reader-bar">
-          <button type="button" id="keystring-back-btn">&larr; Terug naar overzicht</button>
-          <span class="lock-badge">Standaard op zwart &middot; HMAC-SHA256</span>
+          <button type="button" id="ks-back-btn">&larr; Terug naar overzicht</button>
+          <span class="badge badge-lock">HMAC-SHA256 &middot; 100% lokaal</span>
         </div>
 
         <div class="panel-box">
-          <h2>Keystring aanmaken (Sleutel + Handtekening)</h2>
+          <h2>1. Keystring aanmaken (Keyring)</h2>
           <p>
-            Persoonsgegevens en Keystrings staan standaard op zwart. Alleen met zowel de geheime sleutel als een geverifieerde <code>KS1</code>-handtekening zijn ze tijdelijk in te zien.
+            Genereer een cryptografisch ondertekende Keystring (<code>KS1.&lt;ondertekenaar&gt;.&lt;salt&gt;.&lt;hmac&gt;</code>).
+            Sleutels en Keystrings worden <strong>nooit</strong> op een server opgeslagen; bewaar beide direct veilig offline.
           </p>
+
+          <div class="field-group">
+            <label for="ks-signer">Ondertekenaar / Eigenaarslabel</label>
+            <input type="text" id="ks-signer" class="text-input" placeholder="bijv. eigenaar-01" autocomplete="off">
+          </div>
 
           <div class="form-grid">
             <div class="field-group">
-              <label for="ks-signer">Ondertekenaar / Dossierkenmerk</label>
-              <input type="text" id="ks-signer" class="text-input" placeholder="████████████" autocomplete="off">
+              <label for="ks-secret">Geheime sleutel (minimaal 8 tekens)</label>
+              <div class="input-with-toggle">
+                <input type="password" id="ks-secret" class="text-input" placeholder="Kies een sterke geheime sleutel" autocomplete="new-password">
+                <button type="button" class="btn-small" data-toggle-pw="ks-secret">Toon</button>
+              </div>
             </div>
+
             <div class="field-group">
-              <label for="ks-secret">Geheime sleutel (min. 8 tekens)</label>
-              <input type="password" id="ks-secret" class="text-input" placeholder="████████████" autocomplete="new-password">
+              <label for="ks-secret-confirm">Bevestig geheime sleutel</label>
+              <div class="input-with-toggle">
+                <input type="password" id="ks-secret-confirm" class="text-input" placeholder="Herhaal geheime sleutel" autocomplete="new-password">
+                <button type="button" class="btn-small" data-toggle-pw="ks-secret-confirm">Toon</button>
+              </div>
             </div>
-          </div>
-
-          <div class="field-group">
-            <label for="ks-extra-terms">Extra termen om direct te versleutelen (komma-gescheiden, optioneel)</label>
-            <input type="text" id="ks-extra-terms" class="text-input" placeholder="████, ████, ████">
-          </div>
-
-          <div class="field-group">
-            <label for="ks-md-input">Optioneel: plak .md-broncode om persoonsgegevens te versleutelen (<code>[[PII:v1:...]]</code>)</label>
-            <textarea id="ks-md-input" class="text-area" placeholder="Plak hier Markdown-broncode..."></textarea>
           </div>
 
           <div class="action-row">
-            <button type="button" id="ks-generate-btn" class="btn-accent">Genereer Keystring &amp; Handtekening</button>
-            <button type="button" id="ks-copy-btn" hidden>Kopieer Keystring</button>
-            <button type="button" id="ks-reveal-btn" hidden>Tijdelijk tonen (5s)</button>
-            <button type="button" id="ks-copy-md-btn" hidden>Kopieer versleutelde .md</button>
-            <button type="button" id="ks-download-md-btn" hidden>Download .md</button>
+            <button type="button" id="ks-generate-btn" class="btn-accent">Genereer Keystring (HMAC-SHA256)</button>
             <span id="ks-status" class="feedback-msg" aria-live="polite"></span>
           </div>
 
-          <div id="ks-result-wrap" class="field-group" hidden>
+          <div id="ks-result-box" class="field-group" hidden>
             <label>Gegenereerde Keystring (standaard op zwart):</label>
             <div id="ks-output" class="keystring-display" aria-label="Keystring op zwart"></div>
-          </div>
-
-          <div id="ks-md-result-wrap" class="field-group" hidden>
-            <label for="ks-md-output">Beveiligde Markdown-broncode:</label>
-            <textarea id="ks-md-output" class="text-area" readonly></textarea>
+            <div class="action-row" style="margin-top:0.45rem;">
+              <button type="button" id="ks-copy-btn">Kopieer Keystring</button>
+              <button type="button" id="ks-reveal-btn">Tijdelijk tonen (5s)</button>
+              <button type="button" id="ks-use-in-enc-btn" class="btn-dark">Gebruik direct in Versleutelaar</button>
+            </div>
+            <p id="ks-fingerprint-info" class="status" style="margin:0.35rem 0 0;"></p>
           </div>
         </div>
       </section>
 
-      <!-- 3. VERSLEUTEL .MD (AES-256-GCM) -->
-      <section id="encrypt-view" hidden aria-label="Markdown-bestand versleutelen">
+      <!-- ====================================================================
+           3. PANEEL 2 — .MD VERSLEUTELEN VOOR GITHUB (MDDOC-KS2)
+           ==================================================================== -->
+      <section id="encrypt-view" hidden aria-label="Markdown versleutelen voor GitHub">
         <div class="reader-bar">
-          <button type="button" id="encrypt-back-btn">&larr; Terug naar overzicht</button>
-          <span class="lock-badge">AES-256-GCM &middot; PBKDF2-SHA256 (250.000)</span>
+          <button type="button" id="enc-back-btn">&larr; Terug naar overzicht</button>
+          <span class="badge badge-lock">MDDOC-KS2 &middot; AES-256-GCM &middot; PBKDF2-SHA256</span>
         </div>
 
         <div class="panel-box accent-border">
-          <h2>Versleutel .md-broncode voor GitHub &amp; Vercel</h2>
+          <h2>2. .md versleutelen voor GitHub</h2>
           <p>
-            Versleutel een volledig Markdown-document lokaal in je browser. Op GitHub en via raw-URL's is alleen het versleutelde blok zichtbaar; in deze lezer kan het met het wachtwoord worden geopend.
+            Versleutel een volledig Markdown-document lokaal in je browser met <strong>Keystring + Geheime sleutel</strong>.
+            Op GitHub is geen enkele leesbare tekst, persoonsgegeven of Keystring zichtbaar.
           </p>
 
           <div class="form-grid">
             <div class="field-group">
-              <label for="enc-file-input">Laad lokaal .md-bestand (optioneel)</label>
-              <input type="file" id="enc-file-input" accept=".md,.txt,text/markdown,text/plain" class="text-input">
+              <label for="enc-keystring">Keystring (<code>KS1...</code>)</label>
+              <div class="input-with-toggle">
+                <input type="password" id="enc-keystring" class="text-input mono" placeholder="KS1...." autocomplete="off">
+                <button type="button" class="btn-small" data-toggle-pw="enc-keystring">Toon</button>
+              </div>
             </div>
+
             <div class="field-group">
-              <label for="enc-password">Wachtwoord voor versleuteling (min. 8 tekens)</label>
-              <input type="password" id="enc-password" class="text-input" placeholder="████████████" autocomplete="new-password">
+              <label for="enc-secret">Geheime sleutel</label>
+              <div class="input-with-toggle">
+                <input type="password" id="enc-secret" class="text-input" placeholder="Bijbehorende geheime sleutel" autocomplete="off">
+                <button type="button" class="btn-small" data-toggle-pw="enc-secret">Toon</button>
+              </div>
             </div>
+          </div>
+
+          <div class="field-group">
+            <label for="enc-file-input">Laad lokaal .md-bestand (optioneel)</label>
+            <input type="file" id="enc-file-input" accept=".md,.txt,text/markdown,text/plain" class="text-input">
+          </div>
+
+          <div class="field-group">
+            <label for="enc-md-input">Of plak Markdown-tekst rechtstreeks:</label>
+            <textarea id="enc-md-input" class="text-area" placeholder="# Titel&#10;&#10;Plak hier je volledige .md-inhoud..."></textarea>
           </div>
 
           <label class="checkbox-label">
-            <input type="checkbox" id="enc-permanent-redact" checked>
-            <span>Persoonsgegevens en Keystrings vóór versleuteling permanent vervangen door <code>████</code></span>
+            <input type="checkbox" id="enc-permanent-pii">
+            <span>Persoonsgegevens vóór versleuteling permanent zwartmaken (<code>████</code>)</span>
           </label>
 
-          <div class="field-group">
-            <label for="enc-md-input">Markdown-broncode:</label>
-            <textarea id="enc-md-input" class="text-area" placeholder="Plak hier je Markdown-document of kies hierboven een bestand..."></textarea>
-          </div>
-
           <div class="action-row">
-            <button type="button" id="enc-run-btn" class="btn-accent">Versleutel naar .md</button>
-            <button type="button" id="enc-copy-btn" hidden>Kopieer versleutelde .md</button>
-            <button type="button" id="enc-download-btn" hidden>Download .md</button>
+            <button type="button" id="enc-run-btn" class="btn-accent">Versleutel .md voor GitHub</button>
             <span id="enc-status" class="feedback-msg" aria-live="polite"></span>
           </div>
 
-          <div id="enc-result-wrap" class="field-group" hidden>
-            <label for="enc-md-output">Versleuteld resultaat (klaar voor GitHub &amp; Vercel):</label>
-            <textarea id="enc-md-output" class="text-area" readonly></textarea>
+          <div id="enc-result-box" class="field-group" hidden>
+            <label for="enc-output">Versleuteld .md-bestand (klaar voor <code>goija/mddocumenten</code>):</label>
+            <textarea id="enc-output" class="text-area" readonly></textarea>
+
+            <div class="action-row" style="margin-top:0.35rem;">
+              <button type="button" id="enc-download-btn" class="btn-accent">Download .md bestand</button>
+              <button type="button" id="enc-copy-btn">Kopieer versleutelde broncode</button>
+            </div>
+
+            <ol class="checklist" aria-label="Stappenplan uploaden naar GitHub">
+              <li>Download het versleutelde <code>.md</code>-bestand (of kopieer de volledige broncode).</li>
+              <li>Open <strong>goija/mddocumenten</strong> op GitHub en upload of vervang het bestaande <code>.md</code>-bestand.</li>
+              <li>Vercel publiceert het bestand automatisch; via <code>https://mddocumenten.vercel.app/</code> is het nu alleen nog met jouw <strong>Keystring + Sleutel</strong> te openen.</li>
+            </ol>
           </div>
         </div>
       </section>
 
-      <!-- 4. DOCUMENTLEZER -->
-      <section id="reader-view" hidden aria-label="Documentweergave">
+      <!-- ====================================================================
+           4. DOCUMENTLEZER (#doc=filename)
+           ==================================================================== -->
+      <section id="reader-view" hidden aria-label="Documentlezer">
         <div class="reader-bar">
-          <button type="button" id="back-btn">&larr; Terug naar overzicht</button>
+          <button type="button" id="reader-back-btn">&larr; Terug naar overzicht</button>
           <div class="reader-actions">
             <button type="button" id="copy-all-latex-btn" hidden>Kopieer alle LaTeX</button>
-            <button type="button" id="lock-enc-doc-btn" class="btn-dark" hidden>Vergrendel .md</button>
+            <button type="button" id="reader-lock-now-btn" class="btn-accent" hidden>Direct vergrendelen</button>
             <a id="reader-raw-link" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Raw .md &#8599;</a>
-            <a id="reader-gh-link" class="btn-link btn-accent" href="#" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+            <a id="reader-gh-link" class="btn-link btn-dark" href="#" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
           </div>
-        </div>
-
-        <!-- Ontsleutelpaneel voor volledig versleutelde .md-documenten -->
-        <div id="enc-unlock-box" class="panel-box accent-border" hidden>
-          <h2>Dit document is versleuteld (AES-256-GCM)</h2>
-          <p>Voer het wachtwoord in om dit document lokaal in je browser te ontsleutelen.</p>
-          <form id="enc-unlock-form" class="action-row">
-            <input type="password" id="enc-unlock-password" class="text-input text-input-inline" placeholder="Wachtwoord..." autocomplete="off" required>
-            <button type="submit" class="btn-accent">Ontsleutel document</button>
-            <span id="enc-unlock-feedback" class="feedback-msg" aria-live="polite"></span>
-          </form>
-        </div>
-
-        <!-- Zwartlak- en Keystring-balk -->
-        <div id="redact-bar" class="redact-bar" aria-label="Persoonsgegevens beveiliging">
-          <div class="action-row">
-            <span id="lock-badge" class="lock-badge">Persoonsgegevens &amp; Keystrings op zwart (vergrendeld)</span>
-            <button type="button" id="unlock-panel-btn">Inzien met Sleutel + Handtekening</button>
-            <button type="button" id="relock-btn" class="btn-accent" hidden>Direct weer op zwart</button>
-            <span id="redact-count" class="status" style="margin:0;" aria-live="polite"></span>
-          </div>
-          <div class="action-row">
-            <input
-              type="text"
-              id="redact-custom"
-              class="text-input"
-              placeholder="Extra termen zwartlakken (komma-gescheiden)..."
-              aria-label="Extra termen om zwart te maken"
-            >
-          </div>
-          <form id="unlock-form" class="unlock-form" hidden>
-            <input type="password" id="unlock-key-input" class="text-input text-input-inline" placeholder="Geheime sleutel..." autocomplete="off" required>
-            <input type="text" id="unlock-sig-input" class="text-input text-input-inline" placeholder="Keystring (KS1....)" autocomplete="off" required>
-            <button type="submit" class="btn-accent">Verifieer &amp; Ontgrendel</button>
-            <p id="unlock-feedback" class="feedback-msg" style="width:100%;" aria-live="polite"></p>
-          </form>
         </div>
 
         <p id="reader-status" class="status" aria-live="polite"></p>
+
+        <!-- Vergrendelscherm voor MDDOC-KS2 versleutelde documenten -->
+        <div id="vault-lock-screen" class="panel-box accent-border" hidden>
+          <h2>Versleuteld document — Keystring + Sleutel vereist</h2>
+          <p id="vault-doc-meta"></p>
+
+          <!-- Snelle 1-klik ontgrendeling als sessie-keyring overeenkomt -->
+          <div id="vault-session-quick" class="banner banner-ok" hidden>
+            <div class="banner-row">
+              <span id="vault-session-text">Actieve sessie-keyring komt overeen met dit document.</span>
+              <button type="button" id="vault-quick-unlock-btn" class="btn-dark">Ontgrendel met sessie-keyring</button>
+            </div>
+          </div>
+
+          <!-- Extra hulpbalk uitsluitend bij het ingebouwde demo-document -->
+          <div id="vault-demo-helper" class="banner" hidden>
+            <div class="banner-row">
+              <span><strong>Demo-modus:</strong> Dit voorbeelddocument is zojuist lokaal met een tijdelijke demo-Keystring versleuteld.</span>
+              <button type="button" id="vault-fill-demo-btn" class="btn-small btn-dark">Vul tijdelijke demo-sleutel in</button>
+            </div>
+          </div>
+
+          <form id="vault-unlock-form" class="field-group" style="gap:0.75rem;">
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="vault-ks-input">Keystring (<code>KS1...</code>)</label>
+                <div class="input-with-toggle">
+                  <input type="password" id="vault-ks-input" class="text-input mono" placeholder="KS1...." autocomplete="off" required>
+                  <button type="button" class="btn-small" data-toggle-pw="vault-ks-input">Toon</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="vault-secret-input">Geheime sleutel</label>
+                <div class="input-with-toggle">
+                  <input type="password" id="vault-secret-input" class="text-input" placeholder="Geheime sleutel" autocomplete="off" required>
+                  <button type="button" class="btn-small" data-toggle-pw="vault-secret-input">Toon</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="vault-remember-session">
+              <span>Bewaar tijdelijk in geheugen (sessie-keyring) tot vergrendelen/sluiten</span>
+            </label>
+
+            <div class="action-row">
+              <button type="submit" class="btn-accent">Verifieer &amp; Ontgrendel document</button>
+              <span id="vault-unlock-feedback" class="feedback-msg" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+
+        <!-- Statusbalk na succesvol ontgrendelen -->
+        <div id="vault-unlocked-banner" class="banner banner-ok" hidden>
+          <div class="banner-row">
+            <span id="vault-unlocked-text">Ontgrendeld &middot; AES-256-GCM geverifieerd</span>
+            <button type="button" id="vault-relock-inline-btn" class="btn-accent btn-small">Direct vergrendelen</button>
+          </div>
+        </div>
+
+        <!-- Waarschuwingsbalk voor nog onversleutelde platte .md-documenten -->
+        <div id="plain-md-warning" class="banner banner-warn" hidden>
+          <div class="banner-row">
+            <span>
+              <strong>Let op:</strong> dit bestand staat nog onversleuteld op GitHub. Persoonsgegevens en <code>KS1</code>-Keystrings zijn automatisch zwartgelakt (<code id="plain-redact-count">0</code>).
+            </span>
+          </div>
+        </div>
+
         <article id="reader-content" class="md-content"></article>
       </section>
     </main>
 
     <footer>
-      <span>Bron: <a href="https://github.com/goija/mddocumenten" target="_blank" rel="noopener noreferrer">github.com/goija/mddocumenten</a></span>
+      <span>Bron: <a href="https://github.com/goija/mddocumenten" target="_blank" rel="noopener noreferrer">github.com/goija/mddocumenten</a> &middot; <a href="https://mddocumenten.vercel.app/" target="_blank" rel="noopener noreferrer">mddocumenten.vercel.app</a></span>
       <span id="last-updated"></span>
     </footer>
   </div>
@@ -880,149 +1025,150 @@
     (() => {
       'use strict';
 
+      /* ======================================================================
+         CONFIGURATIE & CONSTANTEN
+         ====================================================================== */
       const OWNER = 'goija';
       const REPO = 'mddocumenten';
       const EXCLUDE = new Set(['README.md']);
       const CACHE_KEY = `gh_md_files_${OWNER}_${REPO}`;
-      const CACHE_TTL = 5 * 60 * 1000;
-      const ENC_PREFIX = '<!-- MD-ENC:v1:';
+      const CACHE_TTL = 5 * 60 * 1000; // 5 minuten
+      const PBKDF2_ITERATIONS = 250000;
 
-      /* ======================================================================
-         INGEBOUWD VOORBEELDDOCUMENT (.md met LaTeX, persoonsgegevens & KS1)
-         ====================================================================== */
-      const DEMO_MD = `# Toedeling zonder vooringenomenheid
+      const DEMO_PLAINTEXT = `# Voorbeeld: Versleuteld Archief met LaTeX
 
-> Voorbeelddocument om de offline Markdown-lezer, LaTeX-formules, zwartlak en Keystring-beveiliging direct te testen.
+> Dit document was volledig versleuteld als **MDDOC-KS2** (AES-256-GCM + HMAC-SHA256 Keystring) en is zojuist lokaal in jouw browser ontsleuteld.
 
-## 1. Gewogen totaalscore (Kriteriumkader)
+## 1. Gewogen beoordeling en toewijzingskans
 
-Voor elke kandidaat wordt de gewogen eindscore $S$ berekend uit de vooraf bevroren weegfactoren $w_i$ en de rubric-scores $s_i \in \{1, 2, 3, 4, 5\}$:
+Bij een neutrale toedeling worden gewogen criteria $w_i$ en scores $s_i$ gecombineerd tot één totaalscore:
 
-$$S = \sum_{i=1}^{k} w_i s_i$$
+$$S = \\sum_{i=1}^{n} w_i s_i$$
 
-## 2. Vier-ogen-toets en calibratie
+De toewijzingskans per groep $g$ in een bias-audit wordt gedefinieerd als:
 
-Twee onafhankelijke beoordelaars kennen scores $s_1$ en $s_2$ toe. Bij een verschil $|s_1 - s_2| > 1$ volgt overleg; bij een groot verschil geldt de escalatieregel:
+$$P_g = \\frac{n_{\\text{toegewezen},g}}{n_{\\text{aanmeldingen},g}}$$
 
-$$|s_1 - s_2| \ge 2 \implies \text{derde beoordelaar}$$
+## 2. Archeo-astronomische & getaltheoretische referentie
 
-## 3. Bias-audit achteraf (Toewijzingskans per groep)
+De cyclus-afsluiting in het Modulo 21-rooster bij Index 13 voldoet aan:
 
-Na elke ronde wordt de toewijzingskans $P_g$ per groep $g$ kwantitatief gecontroleerd:
+$$13^2 = 169 \\equiv 1 \\pmod{21}$$
 
-$$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
+En de expliciete oscillatieterm uit de formule van Riemann met imaginaire nulpunten $\\gamma_k$ luidt:
 
-| Kenmerk | Formule | Doel |
+$$\\Delta(x) = -\\sum_{k=1}^{N} \\frac{2\\cos(\\gamma_k \\ln x)}{\\sqrt{x}}$$
+
+| Grootheid | Formule | Toepassing |
 |---|---|---|
-| Gewogen score | $\sum w_i s_i$ | Objectieve rangschikking |
-| Vier-ogen-verschil | $|s_1 - s_2| \ge 2$ | Calibratie afdwingen |
-| Toewijzingskans | $P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$ | Scheefheid opsporen |
-
-## 4. Test van automatische zwartlak (standaard vergrendeld)
-
-- Betrokkene: de heer J. van Voorbeeld en mevrouw A.B. Test-de Vries
-- Adres: Voorbeeldstraat 12, 1251 VL Laren
-- Contact: test@voorbeeld.nl / +31 6 12345678 / NL91 ABNA 0417 1643 00
-- Zaaknummer: 11743076 / OV VERZ 25-2775
-- Voorbeeld-Keystring: KS1.VGVzdERvc3NpZXI.0123456789abcdef01234567.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+| Gewogen score | $S = \\sum w_i s_i$ | Objectieve rangschikking |
+| Vier-ogen-drempel | $|s_1 - s_2| \\ge 2$ | Escalatie naar derde beoordelaar |
+| Resonantie | $\\Psi(t) \\approx 1$ | Saros-convergentie ($6585{,}32$ d) |
 `;
 
       /* ======================================================================
          DOM-REFERENTIES
          ====================================================================== */
+      const cryptoWarningEl = document.getElementById('crypto-warning');
+
+      // Views
       const listView = document.getElementById('list-view');
       const keystringView = document.getElementById('keystring-view');
       const encryptView = document.getElementById('encrypt-view');
       const readerView = document.getElementById('reader-view');
 
-      const listEl = document.getElementById('repo-links');
-      const statusEl = document.getElementById('status');
+      // Header knoppen
+      const navKeystringBtn = document.getElementById('nav-keystring-btn');
+      const navEncryptBtn = document.getElementById('nav-encrypt-btn');
+      const navDemoBtn = document.getElementById('nav-demo-btn');
+      const navLockSessionBtn = document.getElementById('nav-lock-session-btn');
+
+      // Overzicht
       const filterInput = document.getElementById('filter-input');
       const refreshBtn = document.getElementById('refresh-btn');
-      const openDemoBtn = document.getElementById('open-demo-btn');
+      const statusEl = document.getElementById('status');
+      const listEl = document.getElementById('repo-links');
       const lastUpdatedEl = document.getElementById('last-updated');
 
-      const openKeystringBtn = document.getElementById('open-keystring-btn');
-      const keystringBackBtn = document.getElementById('keystring-back-btn');
-      const openEncryptBtn = document.getElementById('open-encrypt-btn');
-      const encryptBackBtn = document.getElementById('encrypt-back-btn');
-
-      // Lezer
-      const backBtn = document.getElementById('back-btn');
-      const copyAllLatexBtn = document.getElementById('copy-all-latex-btn');
-      const lockEncDocBtn = document.getElementById('lock-enc-doc-btn');
-      const readerRawLink = document.getElementById('reader-raw-link');
-      const readerGhLink = document.getElementById('reader-gh-link');
-      const readerStatus = document.getElementById('reader-status');
-      const readerContent = document.getElementById('reader-content');
-
-      // AES-ontsleuteling in lezer
-      const encUnlockBox = document.getElementById('enc-unlock-box');
-      const encUnlockForm = document.getElementById('enc-unlock-form');
-      const encUnlockPassword = document.getElementById('enc-unlock-password');
-      const encUnlockFeedback = document.getElementById('enc-unlock-feedback');
-
-      // Zwartlak & Keystring-verificatie in lezer
-      const redactBar = document.getElementById('redact-bar');
-      const lockBadge = document.getElementById('lock-badge');
-      const unlockPanelBtn = document.getElementById('unlock-panel-btn');
-      const relockBtn = document.getElementById('relock-btn');
-      const redactCountEl = document.getElementById('redact-count');
-      const redactCustomInput = document.getElementById('redact-custom');
-      const unlockForm = document.getElementById('unlock-form');
-      const unlockKeyInput = document.getElementById('unlock-key-input');
-      const unlockSigInput = document.getElementById('unlock-sig-input');
-      const unlockFeedback = document.getElementById('unlock-feedback');
-
-      // Keystring-generator
+      // Paneel 1: Keystring aanmaken
+      const ksBackBtn = document.getElementById('ks-back-btn');
       const ksSignerInput = document.getElementById('ks-signer');
       const ksSecretInput = document.getElementById('ks-secret');
-      const ksExtraTermsInput = document.getElementById('ks-extra-terms');
-      const ksMdInput = document.getElementById('ks-md-input');
+      const ksSecretConfirmInput = document.getElementById('ks-secret-confirm');
       const ksGenerateBtn = document.getElementById('ks-generate-btn');
+      const ksStatusEl = document.getElementById('ks-status');
+      const ksResultBox = document.getElementById('ks-result-box');
+      const ksOutputEl = document.getElementById('ks-output');
       const ksCopyBtn = document.getElementById('ks-copy-btn');
       const ksRevealBtn = document.getElementById('ks-reveal-btn');
-      const ksCopyMdBtn = document.getElementById('ks-copy-md-btn');
-      const ksDownloadMdBtn = document.getElementById('ks-download-md-btn');
-      const ksStatusEl = document.getElementById('ks-status');
-      const ksResultWrap = document.getElementById('ks-result-wrap');
-      const ksOutputEl = document.getElementById('ks-output');
-      const ksMdResultWrap = document.getElementById('ks-md-result-wrap');
-      const ksMdOutputEl = document.getElementById('ks-md-output');
+      const ksUseInEncBtn = document.getElementById('ks-use-in-enc-btn');
+      const ksFingerprintInfo = document.getElementById('ks-fingerprint-info');
 
-      // AES-256-GCM versleutelpaneel
+      // Paneel 2: .md versleutelen
+      const encBackBtn = document.getElementById('enc-back-btn');
+      const encKeystringInput = document.getElementById('enc-keystring');
+      const encSecretInput = document.getElementById('enc-secret');
       const encFileInput = document.getElementById('enc-file-input');
-      const encPasswordInput = document.getElementById('enc-password');
-      const encPermanentRedact = document.getElementById('enc-permanent-redact');
       const encMdInput = document.getElementById('enc-md-input');
+      const encPermanentPii = document.getElementById('enc-permanent-pii');
       const encRunBtn = document.getElementById('enc-run-btn');
-      const encCopyBtn = document.getElementById('enc-copy-btn');
-      const encDownloadBtn = document.getElementById('enc-download-btn');
       const encStatusEl = document.getElementById('enc-status');
-      const encResultWrap = document.getElementById('enc-result-wrap');
-      const encMdOutputEl = document.getElementById('enc-md-output');
+      const encResultBox = document.getElementById('enc-result-box');
+      const encOutputEl = document.getElementById('enc-output');
+      const encDownloadBtn = document.getElementById('enc-download-btn');
+      const encCopyBtn = document.getElementById('enc-copy-btn');
+
+      // Documentlezer
+      const readerBackBtn = document.getElementById('reader-back-btn');
+      const copyAllLatexBtn = document.getElementById('copy-all-latex-btn');
+      const readerLockNowBtn = document.getElementById('reader-lock-now-btn');
+      const readerRawLink = document.getElementById('reader-raw-link');
+      const readerGhLink = document.getElementById('reader-gh-link');
+      const readerStatusEl = document.getElementById('reader-status');
+      const readerContentEl = document.getElementById('reader-content');
+
+      // Vault Lock Screen
+      const vaultLockScreen = document.getElementById('vault-lock-screen');
+      const vaultDocMeta = document.getElementById('vault-doc-meta');
+      const vaultSessionQuick = document.getElementById('vault-session-quick');
+      const vaultSessionText = document.getElementById('vault-session-text');
+      const vaultQuickUnlockBtn = document.getElementById('vault-quick-unlock-btn');
+      const vaultDemoHelper = document.getElementById('vault-demo-helper');
+      const vaultFillDemoBtn = document.getElementById('vault-fill-demo-btn');
+      const vaultUnlockForm = document.getElementById('vault-unlock-form');
+      const vaultKsInput = document.getElementById('vault-ks-input');
+      const vaultSecretInput = document.getElementById('vault-secret-input');
+      const vaultRememberSession = document.getElementById('vault-remember-session');
+      const vaultUnlockFeedback = document.getElementById('vault-unlock-feedback');
+      const vaultUnlockedBanner = document.getElementById('vault-unlocked-banner');
+      const vaultUnlockedText = document.getElementById('vault-unlocked-text');
+      const vaultRelockInlineBtn = document.getElementById('vault-relock-inline-btn');
+      const plainMdWarning = document.getElementById('plain-md-warning');
+      const plainRedactCount = document.getElementById('plain-redact-count');
 
       /* ======================================================================
-         STATE
+         APPLICATIESTATE (ALLEEN IN RAM)
          ====================================================================== */
       let allFiles = [];
-      let currentMdText = '';
-      let currentEncryptedRaw = '';
-      let currentFileName = '';
-      let currentLatexList = [];
-      let unlockedSession = null;
-      let lastGeneratedKeystring = '';
-      let lastGeneratedMd = '';
-      let lastEncryptedOutput = '';
+      let sessionKeyring = null; // { keystring, sleutel, signer, ksHash }
+      let lastGenerated = null;  // { keystring, sleutel, signer, ksHash }
       let revealTimer = null;
-      let activeLoadToken = 0;
+      let loadedEncryptFileName = 'document.md';
+      let lastEncryptedMd = '';
+      let activeRequestCounter = 0;
+
+      // Lezer-state
+      let currentDocName = '';
+      let currentVaultPayload = null;
+      let currentLatexList = [];
+      let activeDemoCreds = null; // Alleen voor tijdelijke demo-sessie
 
       /* ======================================================================
-         HULPFUNCTIES (LETTERGROOTTE, GROOTTE, KLEMBOARD, CRYPTO-CHECK)
+         BASISHULPFUNCTIES (LETTERGROOTTE, KLEMBOARD, GROOTTE, VIEWS)
          ====================================================================== */
       let currentFont = 19;
       const setFont = (px) => {
-        currentFont = Math.min(26, Math.max(15, px));
+        currentFont = Math.min(27, Math.max(15, px));
         document.documentElement.style.setProperty('--base-font', `${currentFont}px`);
       };
       document.getElementById('font-dec').addEventListener('click', () => setFont(currentFont - 2));
@@ -1035,6 +1181,12 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
         if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
         return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
       };
+
+      const escapeHtml = (str) => String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 
       const copyTextSafe = (text) => {
         const ta = document.createElement('textarea');
@@ -1054,89 +1206,158 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
         return ok;
       };
 
-      const ensureCryptoAvailable = () => {
-        if (!window.crypto || !window.crypto.subtle) {
-          throw new Error('Web Crypto API is alleen beschikbaar via HTTPS of localhost.');
+      const isCryptoSupported = () => Boolean(window.crypto && window.crypto.subtle);
+
+      const assertCrypto = () => {
+        if (!isCryptoSupported()) {
+          cryptoWarningEl.hidden = false;
+          throw new Error('Web Crypto API is niet beschikbaar (open via HTTPS of localhost).');
         }
       };
 
-      const escapeHtml = (str) => String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-
-      const showView = (target) => {
-        listView.hidden = target !== 'list';
-        keystringView.hidden = target !== 'keystring';
-        encryptView.hidden = target !== 'encrypt';
-        readerView.hidden = target !== 'reader';
+      const updateSessionUi = () => {
+        navLockSessionBtn.hidden = !sessionKeyring;
+        if (sessionKeyring) {
+          navLockSessionBtn.textContent = `Sessie-keyring vergrendelen (${sessionKeyring.signer})`;
+        }
       };
 
+      const showView = (viewName) => {
+        listView.hidden = viewName !== 'list';
+        keystringView.hidden = viewName !== 'keystring';
+        encryptView.hidden = viewName !== 'encrypt';
+        readerView.hidden = viewName !== 'reader';
+
+        navKeystringBtn.classList.toggle('btn-active', viewName === 'keystring');
+        navEncryptBtn.classList.toggle('btn-active', viewName === 'encrypt');
+      };
+
+      // Wachtwoord toon/verberg knoppen
+      document.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-pw]');
+        if (!toggleBtn) return;
+        const targetId = toggleBtn.getAttribute('data-toggle-pw');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        const isPw = input.type === 'password';
+        input.type = isPw ? 'text' : 'password';
+        toggleBtn.textContent = isPw ? 'Verberg' : 'Toon';
+      });
+
       /* ======================================================================
-         CRYPTOGRAFIE (HMAC-SHA256 KEYSTRING + AES-256-GCM)
+         CRYPTOGRAFISCHE KERN (UTF-8 <-> BASE64URL, HMAC-SHA256, AES-256-GCM)
          ====================================================================== */
-      const enc = new TextEncoder();
-      const dec = new TextDecoder();
+      const utf8Encoder = new TextEncoder();
+      const utf8Decoder = new TextDecoder();
+
+      const bytesToBase64Url = (bytes) => {
+        const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < arr.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, arr.subarray(i, i + chunk));
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      };
+
+      const base64UrlToBytes = (b64url) => {
+        const clean = String(b64url).trim().replace(/-/g, '+').replace(/_/g, '/');
+        const pad = clean.length % 4 ? '='.repeat(4 - (clean.length % 4)) : '';
+        const binary = atob(clean + pad);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      };
 
       const bytesToHex = (buf) => Array.from(new Uint8Array(buf))
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('');
 
-      const hexToBytes = (hex) => {
-        const clean = hex.trim();
-        if (clean.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(clean)) return null;
-        const out = new Uint8Array(clean.length / 2);
-        for (let i = 0; i < out.length; i++) {
-          out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
-        }
-        return out;
-      };
-
-      const toBase64Url = (str) => {
-        const bytes = enc.encode(str);
-        let bin = '';
-        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      };
-
-      const fromBase64Url = (b64url) => {
-        const pad = b64url.length % 4 ? '='.repeat(4 - (b64url.length % 4)) : '';
-        const bin = atob(b64url.replace(/-/g, '+').replace(/_/g, '/') + pad);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return dec.decode(bytes);
-      };
-
       const constantTimeEqual = (a, b) => {
-        if (a.length !== b.length) return false;
+        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
         let diff = 0;
-        for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        for (let i = 0; i < a.length; i++) {
+          diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        }
         return diff === 0;
       };
 
-      const computeHmacHex = async (secret, message) => {
-        ensureCryptoAvailable();
+      const sanitizeSigner = (raw) => String(raw || '')
+        .trim()
+        .replace(/[^A-Za-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 48);
+
+      const computeHmacB64Url = async (sleutel, message) => {
+        assertCrypto();
         const key = await crypto.subtle.importKey(
           'raw',
-          enc.encode(secret),
+          utf8Encoder.encode(sleutel),
           { name: 'HMAC', hash: 'SHA-256' },
           false,
           ['sign']
         );
-        return bytesToHex(await crypto.subtle.sign('HMAC', key, enc.encode(message)));
+        const sig = await crypto.subtle.sign('HMAC', key, utf8Encoder.encode(message));
+        return bytesToBase64Url(sig);
       };
 
-      const computeSha256Hex = async (text) => {
-        ensureCryptoAvailable();
-        return bytesToHex(await crypto.subtle.digest('SHA-256', enc.encode(text)));
+      // Keystring Fingerprint: eerste 16 bytes (32 hex tekens) van SHA-256
+      const computeKeystringFingerprint = async (keystring) => {
+        assertCrypto();
+        const digest = await crypto.subtle.digest('SHA-256', utf8Encoder.encode(keystring.trim()));
+        return bytesToHex(digest).slice(0, 32);
       };
 
-      const deriveAesKey = async (secret, saltBytes, iterations = 250000) => {
-        ensureCryptoAvailable();
+      // Genereer Keystring: KS1.<ondertekenaar>.<16-byte-salt-b64url>.<hmac-sha256-b64url>
+      const createKeystring = async (rawSigner, sleutel) => {
+        assertCrypto();
+        const signer = sanitizeSigner(rawSigner);
+        if (!signer) {
+          throw new Error('Vul een geldige ondertekenaar in (letters, cijfers, - of _).');
+        }
+        const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+        const saltB64 = bytesToBase64Url(saltBytes);
+        const macInput = `KS1|${signer}|${saltB64}`;
+        const hmacB64 = await computeHmacB64Url(sleutel, macInput);
+        const keystring = `KS1.${signer}.${saltB64}.${hmacB64}`;
+        const ksHash = await computeKeystringFingerprint(keystring);
+        return { keystring, signer, ksHash };
+      };
+
+      // Verifieer Keystring + Sleutel (constant-time)
+      const verifyKeystring = async (sleutel, keystring) => {
+        try {
+          assertCrypto();
+        } catch (err) {
+          return { valid: false, signer: null, reason: err.message };
+        }
+        const ks = String(keystring || '').trim();
+        const parts = ks.split('.');
+        if (parts.length !== 4 || parts[0] !== 'KS1') {
+          return { valid: false, signer: null, reason: 'Ongeldig Keystring-formaat (verwacht KS1.<ondertekenaar>.<salt>.<hmac>).' };
+        }
+        const [, signer, saltB64, sigB64] = parts;
+        if (!/^[A-Za-z0-9_-]{1,48}$/.test(signer)) {
+          return { valid: false, signer: null, reason: 'Ongeldige ondertekenaar in Keystring.' };
+        }
+        if (!/^[A-Za-z0-9_-]{20,24}$/.test(saltB64) || !/^[A-Za-z0-9_-]{40,46}$/.test(sigB64)) {
+          return { valid: false, signer: null, reason: 'Salt of HMAC-handtekening in Keystring is ongeldig.' };
+        }
+        const expectedSig = await computeHmacB64Url(sleutel, `KS1|${signer}|${saltB64}`);
+        if (!constantTimeEqual(expectedSig, sigB64)) {
+          return { valid: false, signer: null, reason: 'Geheime sleutel en Keystring-handtekening komen niet overeen.' };
+        }
+        return { valid: true, signer, reason: '' };
+      };
+
+      const deriveAesGcmKey = async (sleutel, keystring, saltBytes, iterations = PBKDF2_ITERATIONS) => {
+        assertCrypto();
+        const combinedSecret = `${sleutel}::${keystring.trim()}`;
         const baseKey = await crypto.subtle.importKey(
           'raw',
-          enc.encode(secret),
+          utf8Encoder.encode(combinedSecret),
           'PBKDF2',
           false,
           ['deriveKey']
@@ -1150,199 +1371,156 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
         );
       };
 
-      const encryptFullMarkdown = async (plainMd, password) => {
-        ensureCryptoAvailable();
+      // Volledige .md versleuteling (MDDOC-KS2)
+      const encryptMarkdownKs2 = async (plainMd, sleutel, keystring) => {
+        const verdict = await verifyKeystring(sleutel, keystring);
+        if (!verdict.valid) {
+          throw new Error(verdict.reason);
+        }
+        const ksClean = keystring.trim();
+        const ksHash = await computeKeystringFingerprint(ksClean);
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const iv = crypto.getRandomValues(new Uint8Array(12));
-        const key = await deriveAesKey(password, salt, 250000);
-        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plainMd));
-        return `${ENC_PREFIX}${bytesToHex(salt)}:${bytesToHex(iv)}:${bytesToHex(cipher)} -->\n# Versleuteld document\n\nOpen dit bestand via de Vercel-lezer om het lokaal te ontsleutelen.\n`;
+        const aesKey = await deriveAesGcmKey(sleutel, ksClean, salt, PBKDF2_ITERATIONS);
+        const cipherBuf = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          aesKey,
+          utf8Encoder.encode(plainMd)
+        );
+
+        const payload = {
+          v: 2,
+          alg: 'AES-256-GCM',
+          kdf: 'PBKDF2-SHA256',
+          iter: PBKDF2_ITERATIONS,
+          ksHash,
+          salt: bytesToBase64Url(salt),
+          iv: bytesToBase64Url(iv),
+          ct: bytesToBase64Url(cipherBuf)
+        };
+
+        const mdOutput = [
+          '# Versleuteld document (MD-Kluis)',
+          '',
+          '> Dit document is versleuteld opgeslagen op GitHub en is uitsluitend leesbaar via `https://mddocumenten.vercel.app/` met de juiste **Keystring** en **Geheime sleutel**.',
+          '',
+          '<!-- MDDOC-KS2-START',
+          JSON.stringify(payload),
+          'MDDOC-KS2-END -->',
+          ''
+        ].join('\n');
+
+        return { mdOutput, payload, signer: verdict.signer };
       };
 
-      const parseEncryptedMarkdown = (md) => {
-        const m = md.match(/<!--\s*MD-ENC:v1:([0-9a-f]+):([0-9a-f]+):([0-9a-f]+)\s*-->/i);
-        return m ? { saltHex: m[1], ivHex: m[2], cipherHex: m[3] } : null;
-      };
-
-      const decryptFullMarkdown = async (encData, password) => {
-        ensureCryptoAvailable();
-        const salt = hexToBytes(encData.saltHex);
-        const iv = hexToBytes(encData.ivHex);
-        const cipher = hexToBytes(encData.cipherHex);
-        if (!salt || !iv || !cipher) throw new Error('Ongeldige versleutelde gegevens.');
-        const key = await deriveAesKey(password, salt, 250000);
-        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
-        return dec.decode(plain);
-      };
-
-      const generateKeystring = async (signer, secret) => {
-        ensureCryptoAvailable();
-        const saltHex = bytesToHex(crypto.getRandomValues(new Uint8Array(12)));
-        const signerB64 = toBase64Url(signer.trim());
-        const payload = `KS1.${signerB64}.${saltHex}`;
-        const sigHex = await computeHmacHex(secret, payload);
-        const keystring = `${payload}.${sigHex}`;
-        const lockHash = await computeSha256Hex(keystring);
-        return { keystring, saltHex, lockHash };
-      };
-
-      const verifyKeystring = async (secret, rawKeystring, expectedLockHash = null) => {
+      const parseKs2Block = (mdText) => {
+        const m = mdText.match(/<!--\s*MDDOC-KS2-START\s*([\s\S]*?)\s*MDDOC-KS2-END\s*-->/);
+        if (!m) return null;
         try {
-          ensureCryptoAvailable();
-        } catch (err) {
-          return { ok: false, reason: err.message };
-        }
-        const ks = rawKeystring.trim();
-        const parts = ks.split('.');
-        if (parts.length !== 4 || parts[0] !== 'KS1') {
-          return { ok: false, reason: 'Ongeldig Keystring-formaat (moet beginnen met KS1.).' };
-        }
-        const [, signerB64, saltHex, sigHex] = parts;
-        if (!/^[0-9a-f]{24}$/i.test(saltHex) || !/^[0-9a-f]{64}$/i.test(sigHex)) {
-          return { ok: false, reason: 'Salt of handtekening is ongeldig.' };
-        }
-        const expectedSig = await computeHmacHex(secret, `KS1.${signerB64}.${saltHex}`);
-        if (!constantTimeEqual(expectedSig.toLowerCase(), sigHex.toLowerCase())) {
-          return { ok: false, reason: 'Sleutel en handtekening komen niet overeen.' };
-        }
-        if (expectedLockHash) {
-          const actualHash = await computeSha256Hex(ks);
-          if (!constantTimeEqual(actualHash.toLowerCase(), expectedLockHash.toLowerCase())) {
-            return { ok: false, reason: 'Deze Keystring hoort niet bij dit document.' };
+          const obj = JSON.parse(m[1].trim());
+          if (obj && obj.v === 2 && obj.ksHash && obj.salt && obj.iv && obj.ct) {
+            return obj;
           }
-        }
-        let signer = 'Geautoriseerd';
-        try {
-          signer = fromBase64Url(signerB64);
         } catch (_) {}
-        return { ok: true, signer, saltHex, keystring: ks };
+        return null;
       };
 
-      const extractDocumentLockHash = (md) => {
-        const m = md.match(/<!--\s*KEYSTRING-LOCK:\s*([0-9a-f]{64})\s*-->/i);
-        return m ? m[1] : null;
+      const decryptMarkdownKs2 = async (payload, sleutel, keystring) => {
+        // 1. Verifieer HMAC-SHA256 Keystring met Sleutel
+        const verdict = await verifyKeystring(sleutel, keystring);
+        if (!verdict.valid) {
+          throw new Error(verdict.reason);
+        }
+        // 2. Verifieer ksHash fingerprint tegen het document
+        const ksClean = keystring.trim();
+        const actualHash = await computeKeystringFingerprint(ksClean);
+        if (!constantTimeEqual(actualHash.toLowerCase(), String(payload.ksHash).toLowerCase())) {
+          throw new Error('Deze Keystring behoort niet tot dit versleutelde document (fingerprint wijkt af).');
+        }
+        // 3. AES-256-GCM ontsleuteling
+        const saltBytes = base64UrlToBytes(payload.salt);
+        const ivBytes = base64UrlToBytes(payload.iv);
+        const ctBytes = base64UrlToBytes(payload.ct);
+        const iterations = Number(payload.iter) || PBKDF2_ITERATIONS;
+        const aesKey = await deriveAesGcmKey(sleutel, ksClean, saltBytes, iterations);
+        try {
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ivBytes }, aesKey, ctBytes);
+          return { plaintext: utf8Decoder.decode(plainBuf), signer: verdict.signer, ksHash: actualHash };
+        } catch (_) {
+          throw new Error('Ontsleuteling mislukt: onjuiste sleutel of beschadigde ciphertext.');
+        }
       };
 
       /* ======================================================================
-         ZWARTLAKKEN VAN PERSOONSGEGEVENS & KEYSTRINGS
+         AUTOMATISCHE ZWARTLAK (VOOR ONVERSLEUTELDE .MD OF OPTIONELE PII-FILTER)
          ====================================================================== */
-      const redactPersonalData = (md, customTermsRaw, onMatch = null) => {
+      const redactSensitiveText = (md, permanentMode = false) => {
         let count = 0;
-        const makeToken = (matchText) => {
+        const mask = (m) => {
           count += 1;
-          if (onMatch) return onMatch(matchText);
-          const len = Math.min(18, Math.max(4, matchText.trim().length));
+          if (permanentMode) return '████';
+          const len = Math.min(18, Math.max(4, m.trim().length));
           return `@@REDACT_${len}@@`;
         };
 
-        let text = md.replace(/<!--\s*KEYSTRING-LOCK:\s*[0-9a-f]{64}\s*-->\s*/gi, '');
-
-        // 0a. Versleutelde PII-blokken
-        if (!onMatch) {
-          text = text.replace(/\[\[PII:v1:[0-9a-f]+:[0-9a-f]+\]\]/gi, () => {
-            count += 1;
-            return '@@REDACT_14@@';
-          });
-        }
-
-        // 0b. KS1-keystrings standaard zwartlakken
-        text = text.replace(/\bKS1\.[A-Za-z0-9_-]+\.[0-9a-f]{24}\.[0-9a-f]{64}\b/gi, (m) => makeToken(m));
-
-        // 1. Extra handmatige termen
-        (customTermsRaw || '')
-          .split(',')
-          .map((t) => t.trim())
-          .filter((t) => t.length >= 2)
-          .forEach((term) => {
-            const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            text = text.replace(new RegExp(escaped, 'gi'), (m) => makeToken(m));
-          });
-
-        // 2. E-mailadressen
-        text = text.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, (m) => makeToken(m));
-
-        // 3. IBAN-nummers
-        text = text.replace(/\b[A-Z]{2}\d{2}\s?(?:[A-Z0-9]{4}\s?){2,5}[A-Z0-9]{1,4}\b/g, (m) => makeToken(m));
-
-        // 4. Telefoonnummers
-        text = text.replace(/(?:\+31|0031|\b0)(?:[\s.-]?\d){8,9}\b/g, (m) => makeToken(m));
-
-        // 5. Nederlandse postcodes (+ evt. plaatsnaam)
-        text = text.replace(/\b[1-9]\d{3}\s?[A-Z]{2}(?:\s+[A-Z][a-zA-ZÀ-ÿ'-]+)?\b/g, (m) => makeToken(m));
-
-        // 6. Zaaknummers / BSN / lange kenmerken
-        text = text.replace(/\b\d{6,10}(?:\s*[\\\/-]\s*[A-Z]{2,6}(?:\s+[A-Z]{2,6})?\s*\d{2,4}-\d{2,6})?\b/g, (m) => makeToken(m));
-
-        // 7. Straatnamen met huisnummer of "te Plaats"
+        let text = String(md);
+        // KS1 Keystrings altijd zwartlakken
+        text = text.replace(/\bKS1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{20,24}\.[A-Za-z0-9_-]{40,46}\b/g, mask);
+        // E-mailadressen
+        text = text.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, mask);
+        // IBAN-nummers
+        text = text.replace(/\b[A-Z]{2}\d{2}\s?(?:[A-Z0-9]{4}\s?){2,5}[A-Z0-9]{1,4}\b/g, mask);
+        // Telefoonnummers
+        text = text.replace(/(?:\+31|0031|\b0)(?:[\s.-]?\d){8,9}\b/g, mask);
+        // Nederlandse postcodes (+ evt. plaatsnaam)
+        text = text.replace(/\b[1-9]\d{3}\s?[A-Z]{2}(?:\s+[A-Z][a-zA-ZÀ-ÿ'-]+)?\b/g, mask);
+        // Zaaknummers / lange kenmerken / BSN
+        text = text.replace(/\b\d{6,10}(?:\s*[\\\/-]\s*[A-Z]{2,6}(?:\s+[A-Z]{2,6})?\s*\d{2,4}-\d{2,6})?\b/g, mask);
+        // Straatnamen met huisnummer of "te Plaats"
         text = text.replace(
           /\b(?:De\s+Mees|[A-Z][a-zA-ZÀ-ÿ'-]*(?:weg|straat|laan|plein|gracht|dijk|kade|hof|steeg|dreef|singel|pad|oord))\s+(?:\d{1,4}[a-zA-Z]?|te\s+[A-Z][a-zA-ZÀ-ÿ'-]+)\b/g,
-          (m) => makeToken(m)
+          mask
         );
-
-        // 8. Persoonsnamen na aanspreektitels
+        // Persoonsnamen na aanspreektitels
         text = text.replace(
           /(\b(?:de\s+heer|mevrouw|dhr\.|mw\.|mr\.|dr\.|ir\.|prof\.|wijlen(?:\s+de\s+heer|\s+mevrouw)?)\s+)((?:[A-Z]\.){1,5}\s*[A-Z][a-zA-ZÀ-ÿ'-]+(?:-[A-Z][a-zA-ZÀ-ÿ'-]+)?|[A-Z][a-zA-ZÀ-ÿ'-]+(?:\s+(?:van|de|den|der|het|te|ten|ter|op|in|uit|tot)\s+[A-Z][a-zA-ZÀ-ÿ'-]+|(?:-[A-Z][a-zA-ZÀ-ÿ'-]+)?))/gi,
-          (_, prefix, naam) => prefix + makeToken(naam)
+          (_, prefix, naam) => prefix + mask(naam)
         );
 
         return { text, count };
       };
 
-      const applyRedactionSpans = (htmlStr) => htmlStr.replace(
+      const replaceRedactionTokens = (html) => html.replace(
         /@@REDACT_(\d+)@@/g,
-        (_, len) => `<span class="redacted" title="Zwartgelakt — sleutel en handtekening vereist" aria-label="[zwartgelakt]">${'█'.repeat(Number(len))}</span>`
+        (_, len) => `<span class="redacted" title="Automatisch zwartgelakt" aria-label="[zwartgelakt]">${'█'.repeat(Number(len))}</span>`
       );
 
-      const decryptInlinePiiTokens = async (md, secret, saltHex) => {
-        const regex = /\[\[PII:v1:([0-9a-f]+):([0-9a-f]+)\]\]/gi;
-        const matches = [...md.matchAll(regex)];
-        if (matches.length === 0) return { text: md, decryptedCount: 0 };
-
-        const aesKey = await deriveAesKey(secret, enc.encode(`KS1-PII-${saltHex}`), 120000);
-        let result = '';
-        let lastIndex = 0;
-        let decryptedCount = 0;
-
-        for (const m of matches) {
-          result += md.slice(lastIndex, m.index);
-          try {
-            const iv = hexToBytes(m[1]);
-            const cipher = hexToBytes(m[2]);
-            const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
-            result += dec.decode(plain);
-            decryptedCount += 1;
-          } catch (_) {
-            result += '@@REDACT_14@@';
-          }
-          lastIndex = m.index + m[0].length;
-        }
-        result += md.slice(lastIndex);
-        return { text: result, decryptedCount };
-      };
-
       /* ======================================================================
-         100% OFFLINE LATEX-FORMATTER (LEESBAAR + VERWERKBAAR)
+         OFFLINE LATEX-FORMATTER & VEILIGE MARKDOWN-PARSER
          ====================================================================== */
       const renderLatexOffline = (rawLatex) => {
         let s = escapeHtml(rawLatex.trim());
 
-        // \text{...} en \mathrm{...}
-        s = s.replace(/\\(?:text|mathrm|mathbf)\{([^}]*)\}/g, '<span style="font-style:normal;">$1</span>');
+        // Tekstcommando's
+        s = s.replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^}]*)\}/g, '<span style="font-style:normal;">$1</span>');
 
-        // Breuken \frac{a}{b} (ondersteunt 1 niveau diep geneste accolades)
+        // \pmod{m}
+        s = s.replace(/\\pmod\{([^}]*)\}/g, ' <span style="font-style:normal;">(mod $1)</span>');
+
+        // Breuken \frac{a}{b} (1 niveau geneste accolades ondersteund)
         const fracRe = /\\frac\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g;
         s = s.replace(fracRe, '<span class="math-frac"><span class="math-frac-num">$1</span><span class="math-frac-den">$2</span></span>');
 
         // Vierkantswortel \sqrt{x}
-        s = s.replace(/\\sqrt\{([^}]*)\}/g, '√($1)');
+        s = s.replace(/\\sqrt\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '√($1)');
 
-        // Grote operatoren en wiskundesymbolen
-        const symbolMap = [
+        // Wiskundige operatoren & Griekse letters
+        const symbols = [
           [/\\sum/g, '<span class="math-op-big">∑</span>'],
           [/\\prod/g, '<span class="math-op-big">∏</span>'],
           [/\\int/g, '<span class="math-op-big">∫</span>'],
-          [/\\implies/g, ' ⇒ '],
-          [/\\Rightarrow/g, ' ⇒ '],
+          [/\\implies|\\Rightarrow/g, ' ⇒ '],
+          [/\\iff|\\Leftrightarrow/g, ' ⇔ '],
           [/\\to|\\rightarrow/g, ' → '],
           [/\\ge|\\geq/g, ' ≥ '],
           [/\\le|\\leq/g, ' ≤ '],
@@ -1357,29 +1535,39 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
           [/\\notin\b/g, ' ∉ '],
           [/\\forall/g, '∀'],
           [/\\exists/g, '∃'],
+          [/\\cos/g, 'cos'],
+          [/\\sin/g, 'sin'],
+          [/\\ln/g, 'ln'],
+          [/\\log/g, 'log'],
           [/\\alpha/g, 'α'],
           [/\\beta/g, 'β'],
           [/\\gamma/g, 'γ'],
           [/\\delta/g, 'δ'],
           [/\\Delta/g, 'Δ'],
+          [/\\epsilon|\\varepsilon/g, 'ε'],
+          [/\\theta/g, 'θ'],
           [/\\lambda/g, 'λ'],
           [/\\Lambda/g, 'Λ'],
           [/\\mu/g, 'μ'],
           [/\\pi/g, 'π'],
+          [/\\rho/g, 'ρ'],
           [/\\sigma/g, 'σ'],
+          [/\\tau/g, 'τ'],
           [/\\phi|\\varphi/g, 'φ'],
           [/\\Phi/g, 'Φ'],
           [/\\psi/g, 'ψ'],
           [/\\Psi/g, 'Ψ'],
           [/\\zeta/g, 'ζ'],
           [/\\omega/g, 'ω'],
+          [/\\Omega/g, 'Ω'],
           [/\\\{/g, '{'],
           [/\\\}/g, '}'],
-          [/\\,/g, ' ']
+          [/\\,/g, ' '],
+          [/\{,\}/g, ',']
         ];
-        symbolMap.forEach(([re, rep]) => { s = s.replace(re, rep); });
+        symbols.forEach(([re, rep]) => { s = s.replace(re, rep); });
 
-        // Subscripts en superscripts
+        // Subscripts & superscripts
         s = s.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
         s = s.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
         s = s.replace(/_([A-Za-z0-9])/g, '<sub>$1</sub>');
@@ -1388,10 +1576,8 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
         return s;
       };
 
-      /* ======================================================================
-         MARKDOWN + LATEX PARSER (100% ZELFSTANDIG)
-         ====================================================================== */
       const renderInline = (text, mathStore) => {
+        // Bescherm inline code
         const codeTokens = [];
         let work = text.replace(/`([^`]+)`/g, (_, code) => {
           const idx = codeTokens.length;
@@ -1399,35 +1585,44 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
           return `@@CODE_${idx}@@`;
         });
 
+        // Bescherm inline LaTeX
         const mathTokens = [];
-        const stashInlineMath = (tex) => {
+        const stashMath = (tex) => {
           const id = mathStore.length;
           mathStore.push(tex.trim());
-          const tokIdx = mathTokens.length;
+          const tIdx = mathTokens.length;
           mathTokens.push(
             `<span class="math-inline" data-latex-idx="${id}" title="Klik om LaTeX te kopiëren">${renderLatexOffline(tex)}</span>`
           );
-          return `@@IMATH_${tokIdx}@@`;
+          return `@@IMATH_${tIdx}@@`;
         };
+        work = work.replace(/\\\((.+?)\\\)/g, (_, tex) => stashMath(tex));
+        work = work.replace(/\$([^$\n]+?)\$/g, (_, tex) => stashMath(tex));
 
-        work = work.replace(/\\\((.+?)\\\)/g, (_, tex) => stashInlineMath(tex));
-        work = work.replace(/\$([^$\n]+?)\$/g, (_, tex) => stashInlineMath(tex));
-
+        // Escape resterende HTML (XSS-preventie)
         let out = escapeHtml(work);
-        out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+        // Links eerst beschermen zodat _ of * in URL's niet worden aangetast
+        const linkTokens = [];
         out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
-          const safeUrl = /^(https?:|mailto:|#|\/|\.)/i.test(url.trim()) ? url.trim() : '#';
+          const cleanUrl = url.trim();
+          const safeUrl = /^(https?:|mailto:|#|\/|\.)/i.test(cleanUrl) ? cleanUrl : '#';
           const ext = /^https?:/i.test(safeUrl) ? ' target="_blank" rel="noopener noreferrer"' : '';
-          return `<a href="${safeUrl}"${ext}>${label}</a>`;
+          const idx = linkTokens.length;
+          linkTokens.push(`<a href="${safeUrl}"${ext}>${label}</a>`);
+          return `@@LINK_${idx}@@`;
         });
 
-        out = out.replace(/@@IMATH_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)]);
-        out = out.replace(/@@CODE_(\d+)@@/g, (_, idx) => codeTokens[Number(idx)]);
+        out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+        out = out.replace(/@@LINK_(\d+)@@/g, (_, i) => linkTokens[Number(i)]);
+        out = out.replace(/@@IMATH_(\d+)@@/g, (_, i) => mathTokens[Number(i)]);
+        out = out.replace(/@@CODE_(\d+)@@/g, (_, i) => codeTokens[Number(i)]);
         return out;
       };
 
-      const buildMathBlockHtml = (tex, mathStore) => {
+      const buildMathBlock = (tex, mathStore) => {
         const cleanTex = tex.trim();
         const id = mathStore.length;
         mathStore.push(cleanTex);
@@ -1453,7 +1648,7 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
           const line = lines[i];
           const trimmed = line.trim();
 
-          // Codeblok
+          // Fenced codeblok
           if (/^```/.test(trimmed)) {
             const codeLines = [];
             i++;
@@ -1466,21 +1661,21 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
             continue;
           }
 
-          // Blok-LaTeX op één regel: $$ ... $$ of \[ ... \]
-          const singleBlockDollar = trimmed.match(/^\$\$(.+)\$\$$/);
-          if (singleBlockDollar) {
-            html.push(buildMathBlockHtml(singleBlockDollar[1], mathStore));
+          // Display LaTeX op één regel: $$...$$ of \[...\]
+          const oneDollar = trimmed.match(/^\$\$(.+)\$\$$/);
+          if (oneDollar) {
+            html.push(buildMathBlock(oneDollar[1], mathStore));
             i++;
             continue;
           }
-          const singleBlockBracket = trimmed.match(/^\\\[(.+)\\\]$/);
-          if (singleBlockBracket) {
-            html.push(buildMathBlockHtml(singleBlockBracket[1], mathStore));
+          const oneBracket = trimmed.match(/^\\\[(.+)\\\]$/);
+          if (oneBracket) {
+            html.push(buildMathBlock(oneBracket[1], mathStore));
             i++;
             continue;
           }
 
-          // Meerregelige blok-LaTeX: $$ ... $$ of \[ ... \]
+          // Meerregelige Display LaTeX
           if (trimmed === '$$' || trimmed === '\\[') {
             const endDelim = trimmed === '$$' ? '$$' : '\\]';
             const mathLines = [];
@@ -1490,11 +1685,10 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
               i++;
             }
             i++;
-            html.push(buildMathBlockHtml(mathLines.join('\n'), mathStore));
+            html.push(buildMathBlock(mathLines.join('\n'), mathStore));
             continue;
           }
 
-          // Lege regel
           if (!trimmed) {
             i++;
             continue;
@@ -1507,16 +1701,16 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
             continue;
           }
 
-          // Koppen
-          const headingMatch = line.match(/^(#{1,6})\s+(.*)$/);
-          if (headingMatch) {
-            const lvl = headingMatch[1].length;
-            html.push(`<h${lvl}>${renderInline(headingMatch[2].trim(), mathStore)}</h${lvl}>`);
+          // Koppen h1-h4
+          const hMatch = line.match(/^(#{1,4})\s+(.*)$/);
+          if (hMatch) {
+            const lvl = hMatch[1].length;
+            html.push(`<h${lvl}>${renderInline(hMatch[2].trim(), mathStore)}</h${lvl}>`);
             i++;
             continue;
           }
 
-          // Tabel
+          // Tabellen
           if (line.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
             const parseRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
             const headers = parseRow(line);
@@ -1534,12 +1728,12 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
 
           // Citaatblok
           if (/^>\s?/.test(line)) {
-            const quoteLines = [];
+            const qLines = [];
             while (i < lines.length && /^>\s?/.test(lines[i])) {
-              quoteLines.push(lines[i].replace(/^>\s?/, ''));
+              qLines.push(lines[i].replace(/^>\s?/, ''));
               i++;
             }
-            html.push(`<blockquote>${quoteLines.map((l) => renderInline(l, mathStore)).join('<br>')}</blockquote>`);
+            html.push(`<blockquote>${qLines.map((l) => renderInline(l, mathStore)).join('<br>')}</blockquote>`);
             continue;
           }
 
@@ -1570,7 +1764,7 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
           while (
             i < lines.length &&
             lines[i].trim() &&
-            !/^(#{1,6}\s|```|\$\$|\\\[|>\s?|\s*[-*+]\s+|\s*\d+\.\s+|(\*{3,}|-{3,}|_{3,})\s*$)/.test(lines[i].trim())
+            !/^(#{1,4}\s|```|\$\$|\\\[|>\s?|\s*[-*+]\s+|\s*\d+\.\s+|(\*{3,}|-{3,}|_{3,})\s*$)/.test(lines[i].trim())
           ) {
             if (lines[i].includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
               break;
@@ -1585,53 +1779,537 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
       };
 
       /* ======================================================================
-         DOCUMENTLEZER RENDEREN & LATEX-INTERACTIE
+         OVERZICHTSLIJST & GITHUB API
          ====================================================================== */
-      const updateLockUi = () => {
-        const isUnlocked = Boolean(unlockedSession);
-        redactBar.classList.toggle('unlocked', isUnlocked);
-        lockBadge.classList.toggle('unlocked', isUnlocked);
-        lockBadge.textContent = isUnlocked
-          ? `Ontgrendeld door ${unlockedSession.signer}`
-          : 'Persoonsgegevens & Keystrings op zwart (vergrendeld)';
-        unlockPanelBtn.hidden = isUnlocked;
-        relockBtn.hidden = !isUnlocked;
-        if (isUnlocked) {
-          unlockForm.hidden = true;
-          unlockFeedback.textContent = '';
+      const renderFileList = (files) => {
+        listEl.textContent = '';
+        if (files.length === 0) {
+          statusEl.textContent = allFiles.length === 0
+            ? 'Er staan nog geen .md-documenten in goija/mddocumenten (behalve README.md). Gebruik "2. .md versleutelen voor GitHub" of bekijk het versleutelde voorbeeld.'
+            : 'Geen overeenkomende .md-documenten gevonden voor deze zoekterm.';
+          return;
+        }
+
+        statusEl.textContent = `${files.length} .md-document${files.length === 1 ? '' : 'en'} weergegeven.`;
+        const frag = document.createDocumentFragment();
+
+        files.forEach((file) => {
+          const cleanName = file.name.replace(/\.md$/i, '');
+          const hashHref = `#doc=${encodeURIComponent(file.name)}`;
+
+          const li = document.createElement('li');
+          li.className = 'doc-item';
+
+          const titleLink = document.createElement('a');
+          titleLink.className = 'doc-link';
+          titleLink.href = hashHref;
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'doc-title';
+          titleSpan.textContent = cleanName;
+          titleLink.appendChild(titleSpan);
+
+          const meta = document.createElement('span');
+          meta.className = 'doc-meta';
+
+          const sizeSpan = document.createElement('span');
+          sizeSpan.textContent = formatSize(file.size);
+          meta.appendChild(sizeSpan);
+
+          const badge = document.createElement('span');
+          badge.className = 'badge badge-md';
+          badge.textContent = 'MD';
+          meta.appendChild(badge);
+
+          const openBtn = document.createElement('a');
+          openBtn.className = 'btn-link btn-small btn-accent';
+          openBtn.href = hashHref;
+          openBtn.textContent = 'Openen op Vercel';
+          meta.appendChild(openBtn);
+
+          const ghLink = document.createElement('a');
+          ghLink.className = 'btn-link btn-small';
+          ghLink.href = file.html_url;
+          ghLink.target = '_blank';
+          ghLink.rel = 'noopener noreferrer';
+          ghLink.textContent = 'GitHub ↗';
+          meta.appendChild(ghLink);
+
+          li.appendChild(titleLink);
+          li.appendChild(meta);
+          frag.appendChild(li);
+        });
+
+        listEl.appendChild(frag);
+      };
+
+      const applyFilter = () => {
+        const term = filterInput.value.trim().toLowerCase();
+        const filtered = term
+          ? allFiles.filter((f) => f.name.toLowerCase().includes(term))
+          : allFiles;
+        renderFileList(filtered);
+      };
+
+      const showListError = (msg) => {
+        statusEl.textContent = '';
+        listEl.textContent = '';
+        const li = document.createElement('li');
+        li.className = 'error-box';
+        li.appendChild(document.createTextNode(`Kon de bestandenlijst van GitHub niet laden (${msg}). Je kunt lokaal een Keystring aanmaken, een .md versleutelen, het versleutelde voorbeeld openen, of direct naar `));
+        const a = document.createElement('a');
+        a.href = `https://github.com/${OWNER}/${REPO}`;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = `github.com/${OWNER}/${REPO}`;
+        li.appendChild(a);
+        li.appendChild(document.createTextNode(' gaan.'));
+        listEl.appendChild(li);
+      };
+
+      const loadFiles = async (forceRefresh = false) => {
+        statusEl.textContent = 'MD-documenten ophalen uit GitHub...';
+        listEl.textContent = '';
+
+        try {
+          if (!forceRefresh) {
+            try {
+              const cached = sessionStorage.getItem(CACHE_KEY);
+              if (cached) {
+                const parsed = JSON.parse(cached);
+                if (parsed && Array.isArray(parsed.data) && Date.now() - parsed.ts < CACHE_TTL) {
+                  allFiles = parsed.data;
+                  lastUpdatedEl.textContent = `Bijgewerkt: ${new Date(parsed.ts).toLocaleTimeString('nl-NL')}`;
+                  applyFilter();
+                  syncFromHash();
+                  return;
+                }
+              }
+            } catch (_) {}
+          }
+
+          const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
+          if (!res.ok) throw new Error(`GitHub API status ${res.status}`);
+
+          const items = await res.json();
+          if (!Array.isArray(items)) throw new Error('Onverwacht antwoord van GitHub API');
+
+          allFiles = items
+            .filter((item) => item.type === 'file' && /\.md$/i.test(item.name) && !EXCLUDE.has(item.name))
+            .sort((a, b) => a.name.localeCompare(b.name, 'nl'));
+
+          const now = Date.now();
+          try {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: now, data: allFiles }));
+          } catch (_) {}
+          lastUpdatedEl.textContent = `Bijgewerkt: ${new Date(now).toLocaleTimeString('nl-NL')}`;
+          applyFilter();
+          syncFromHash();
+        } catch (err) {
+          showListError(err.message);
         }
       };
 
-      const renderCurrentDocument = async () => {
-        if (!currentMdText) return;
-        updateLockUi();
+      /* ======================================================================
+         DOCUMENTLEZER & VAULT-ONTGRENDELING
+         ====================================================================== */
+      const clearReaderDom = () => {
+        currentLatexList = [];
+        copyAllLatexBtn.hidden = true;
+        readerLockNowBtn.hidden = true;
+        vaultLockScreen.hidden = true;
+        vaultSessionQuick.hidden = true;
+        vaultDemoHelper.hidden = true;
+        vaultUnlockedBanner.hidden = true;
+        plainMdWarning.hidden = true;
+        vaultUnlockFeedback.textContent = '';
+        vaultUnlockFeedback.classList.remove('ok');
+        vaultKsInput.value = '';
+        vaultSecretInput.value = '';
+        readerContentEl.textContent = '';
+      };
 
-        let rendered;
-        if (!unlockedSession) {
-          const { text, count } = redactPersonalData(currentMdText, redactCustomInput.value);
-          rendered = renderMarkdown(text);
-          readerContent.innerHTML = applyRedactionSpans(rendered.html);
-          redactCountEl.textContent = `${count} gegeven${count === 1 ? '' : 's'} op zwart`;
-        } else {
-          const cleaned = currentMdText.replace(/<!--\s*KEYSTRING-LOCK:\s*[0-9a-f]{64}\s*-->\s*/gi, '');
-          const { text, decryptedCount } = await decryptInlinePiiTokens(
-            cleaned,
-            unlockedSession.secret,
-            unlockedSession.saltHex
-          );
-          rendered = renderMarkdown(text);
-          readerContent.innerHTML = applyRedactionSpans(rendered.html);
-          redactCountEl.textContent = decryptedCount > 0
-            ? `Zichtbaar (${decryptedCount} versleuteld${decryptedCount === 1 ? ' blok' : 'e blokken'} ontsleuteld)`
-            : 'Persoonsgegevens tijdelijk zichtbaar (geverifieerd)';
+      const renderDecryptedOrPlain = (markdownText, isPlainUnencrypted = false) => {
+        let source = markdownText;
+        let redCount = 0;
+
+        if (isPlainUnencrypted) {
+          const res = redactSensitiveText(markdownText, false);
+          source = res.text;
+          redCount = res.count;
+          plainRedactCount.textContent = `${redCount} gegeven${redCount === 1 ? '' : 's'} afgeschermd`;
+          plainMdWarning.hidden = false;
         }
 
-        currentLatexList = rendered.mathStore;
+        const { html, mathStore } = renderMarkdown(source);
+        readerContentEl.innerHTML = isPlainUnencrypted ? replaceRedactionTokens(html) : html;
+        currentLatexList = mathStore;
         copyAllLatexBtn.hidden = currentLatexList.length === 0;
         copyAllLatexBtn.textContent = `Kopieer alle LaTeX (${currentLatexList.length})`;
       };
 
-      readerContent.addEventListener('click', (e) => {
+      const showVaultLockScreen = (fileName, payload, isDemo = false) => {
+        clearReaderDom();
+        currentDocName = fileName;
+        currentVaultPayload = payload;
+        vaultLockScreen.hidden = false;
+        vaultDemoHelper.hidden = !isDemo;
+
+        const fpShort = String(payload.ksHash).slice(0, 12);
+        vaultDocMeta.textContent = `Bestand: "${fileName}" · Keystring-fingerprint (ksHash): ${fpShort}… · ${payload.alg} (${payload.iter.toLocaleString('nl-NL')} iteraties)`;
+
+        // Controleer of sessie-keyring overeenkomt
+        if (sessionKeyring && constantTimeEqual(sessionKeyring.ksHash.toLowerCase(), String(payload.ksHash).toLowerCase())) {
+          vaultSessionText.textContent = `Actieve sessie-keyring van "${sessionKeyring.signer}" komt overeen met dit document.`;
+          vaultSessionQuick.hidden = false;
+        } else {
+          vaultSessionQuick.hidden = true;
+        }
+      };
+
+      const attemptVaultUnlock = async (sleutel, keystring, rememberInSession) => {
+        if (!currentVaultPayload) return;
+        vaultUnlockFeedback.classList.remove('ok');
+        vaultUnlockFeedback.textContent = 'Verifiëren en ontsleutelen (PBKDF2 + AES-256-GCM)...';
+
+        try {
+          const { plaintext, signer, ksHash } = await decryptMarkdownKs2(currentVaultPayload, sleutel, keystring);
+          if (rememberInSession) {
+            sessionKeyring = { keystring: keystring.trim(), sleutel, signer, ksHash };
+            updateSessionUi();
+          }
+
+          vaultLockScreen.hidden = true;
+          vaultKsInput.value = '';
+          vaultSecretInput.value = '';
+          vaultUnlockFeedback.textContent = '';
+
+          vaultUnlockedText.textContent = `Ontgrendeld door ${signer} · AES-256-GCM geverifieerd`;
+          vaultUnlockedBanner.hidden = false;
+          readerLockNowBtn.hidden = false;
+
+          renderDecryptedOrPlain(plaintext, false);
+        } catch (err) {
+          vaultUnlockFeedback.textContent = `Geweigerd: ${err.message}`;
+        }
+      };
+
+      const lockEverythingNow = () => {
+        sessionKeyring = null;
+        activeDemoCreds = null;
+        updateSessionUi();
+        if (!readerView.hidden && currentVaultPayload) {
+          showVaultLockScreen(currentDocName, currentVaultPayload, false);
+        } else if (!readerView.hidden) {
+          clearReaderDom();
+        }
+      };
+
+      const processLoadedMarkdown = (fileName, mdText, isDemo = false) => {
+        readerStatusEl.textContent = '';
+        const ks2Payload = parseKs2Block(mdText);
+        if (ks2Payload) {
+          showVaultLockScreen(fileName, ks2Payload, isDemo);
+        } else {
+          clearReaderDom();
+          currentDocName = fileName;
+          currentVaultPayload = null;
+          renderDecryptedOrPlain(mdText, true);
+        }
+      };
+
+      const openDocument = async (fileName) => {
+        const reqId = ++activeRequestCounter;
+        clearReaderDom();
+        activeDemoCreds = null;
+        currentDocName = fileName;
+        currentVaultPayload = null;
+        showView('reader');
+
+        const file = allFiles.find((f) => f.name === fileName);
+        const ghUrl = file
+          ? file.html_url
+          : `https://github.com/${OWNER}/${REPO}/blob/main/${encodeURIComponent(fileName)}`;
+        const rawUrl = file && file.download_url
+          ? file.download_url
+          : `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${encodeURIComponent(fileName)}`;
+        const localUrl = `./${encodeURIComponent(fileName)}`;
+
+        readerRawLink.hidden = false;
+        readerGhLink.hidden = false;
+        readerGhLink.href = ghUrl;
+        readerRawLink.href = rawUrl;
+        readerStatusEl.textContent = `Document "${fileName}" ophalen...`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        try {
+          let res = null;
+          if (window.location.protocol.startsWith('http')) {
+            try {
+              const localRes = await fetch(localUrl);
+              if (localRes.ok && !(localRes.headers.get('content-type') || '').includes('text/html')) {
+                res = localRes;
+                readerRawLink.href = localUrl;
+              }
+            } catch (_) {}
+          }
+          if (!res) {
+            res = await fetch(rawUrl);
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          const mdText = await res.text();
+          if (reqId !== activeRequestCounter) return;
+          processLoadedMarkdown(fileName, mdText, false);
+        } catch (err) {
+          if (reqId !== activeRequestCounter) return;
+          readerStatusEl.textContent = '';
+          const box = document.createElement('div');
+          box.className = 'error-box';
+          box.textContent = `Kon "${fileName}" niet laden (${err.message}). Open het bestand direct via GitHub rechtsboven.`;
+          readerContentEl.appendChild(box);
+        }
+      };
+
+      // Ingebouwd versleuteld voorbeelddocument (on-the-fly versleuteld zonder hardcoded sleutels)
+      const openEncryptedDemo = async () => {
+        const reqId = ++activeRequestCounter;
+        clearReaderDom();
+        showView('reader');
+        readerRawLink.hidden = true;
+        readerGhLink.hidden = true;
+        readerStatusEl.textContent = 'Tijdelijk versleuteld voorbeelddocument genereren (AES-256-GCM)...';
+
+        try {
+          assertCrypto();
+          const randBytes = crypto.getRandomValues(new Uint8Array(12));
+          const tempSecret = `demo-${bytesToBase64Url(randBytes)}`;
+          const { keystring } = await createKeystring('demo-eigenaar', tempSecret);
+          const { mdOutput } = await encryptMarkdownKs2(DEMO_PLAINTEXT, tempSecret, keystring);
+          if (reqId !== activeRequestCounter) return;
+
+          activeDemoCreds = { sleutel: tempSecret, keystring };
+          processLoadedMarkdown('voorbeeld-versleuteld.md', mdOutput, true);
+        } catch (err) {
+          if (reqId !== activeRequestCounter) return;
+          readerStatusEl.textContent = '';
+          const box = document.createElement('div');
+          box.className = 'error-box';
+          box.textContent = `Kon versleuteld voorbeeld niet genereren: ${err.message}`;
+          readerContentEl.appendChild(box);
+        }
+      };
+
+      const closeReaderToList = () => {
+        activeRequestCounter += 1;
+        clearReaderDom();
+        currentDocName = '';
+        currentVaultPayload = null;
+        activeDemoCreds = null;
+        showView('list');
+        if (window.location.hash.startsWith('#doc=')) {
+          try {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          } catch (_) {}
+        }
+      };
+
+      const syncFromHash = () => {
+        const match = window.location.hash.match(/^#doc=(.+)$/);
+        if (match) {
+          try {
+            openDocument(decodeURIComponent(match[1]));
+          } catch (_) {
+            showView('list');
+          }
+        } else if (!readerView.hidden && !activeDemoCreds) {
+          showView('list');
+        }
+      };
+
+      /* ======================================================================
+         EVENT LISTENERS — NAVIGATIE & OVERZICHT
+         ====================================================================== */
+      navKeystringBtn.addEventListener('click', () => showView('keystring'));
+      navEncryptBtn.addEventListener('click', () => showView('encrypt'));
+      navDemoBtn.addEventListener('click', openEncryptedDemo);
+      navLockSessionBtn.addEventListener('click', lockEverythingNow);
+
+      ksBackBtn.addEventListener('click', () => showView('list'));
+      encBackBtn.addEventListener('click', () => showView('list'));
+      readerBackBtn.addEventListener('click', closeReaderToList);
+
+      filterInput.addEventListener('input', applyFilter);
+      refreshBtn.addEventListener('click', () => loadFiles(true));
+      window.addEventListener('hashchange', syncFromHash);
+
+      /* ======================================================================
+         EVENT LISTENERS — PANEEL 1: KEYSTRING AANMAKEN
+         ====================================================================== */
+      ksGenerateBtn.addEventListener('click', async () => {
+        const signer = ksSignerInput.value.trim();
+        const secret = ksSecretInput.value;
+        const confirm = ksSecretConfirmInput.value;
+
+        ksStatusEl.classList.remove('ok');
+        if (!signer) {
+          ksStatusEl.textContent = 'Vul eerst een ondertekenaar of eigenaarslabel in.';
+          return;
+        }
+        if (secret.length < 8) {
+          ksStatusEl.textContent = 'Kies een geheime sleutel van minimaal 8 tekens.';
+          return;
+        }
+        if (secret !== confirm) {
+          ksStatusEl.textContent = 'De twee ingevoerde sleutels komen niet overeen.';
+          return;
+        }
+
+        ksStatusEl.textContent = 'Keystring berekenen (HMAC-SHA256)...';
+        try {
+          const created = await createKeystring(signer, secret);
+          lastGenerated = {
+            keystring: created.keystring,
+            sleutel: secret,
+            signer: created.signer,
+            ksHash: created.ksHash
+          };
+
+          clearTimeout(revealTimer);
+          ksOutputEl.classList.remove('revealed');
+          ksOutputEl.textContent = '█'.repeat(56);
+          ksResultBox.hidden = false;
+          ksFingerprintInfo.textContent = `Ondertekenaar: ${created.signer} · Fingerprint (ksHash): ${created.ksHash.slice(0, 12)}…`;
+
+          ksStatusEl.classList.add('ok');
+          ksStatusEl.textContent = 'Keystring op zwart gegenereerd. Bewaar zowel de Keystring als de sleutel offline.';
+        } catch (err) {
+          ksStatusEl.textContent = `Fout: ${err.message}`;
+        }
+      });
+
+      ksCopyBtn.addEventListener('click', () => {
+        if (!lastGenerated) return;
+        const ok = copyTextSafe(lastGenerated.keystring);
+        ksStatusEl.classList.toggle('ok', ok);
+        ksStatusEl.textContent = ok
+          ? 'Keystring gekopieerd naar klembord (blijft op zwart).'
+          : 'Kopiëren mislukt — klik op "Tijdelijk tonen (5s)" om handmatig te kopiëren.';
+      });
+
+      ksRevealBtn.addEventListener('click', () => {
+        if (!lastGenerated) return;
+        clearTimeout(revealTimer);
+        ksOutputEl.classList.add('revealed');
+        ksOutputEl.textContent = lastGenerated.keystring;
+        revealTimer = setTimeout(() => {
+          ksOutputEl.classList.remove('revealed');
+          ksOutputEl.textContent = '█'.repeat(56);
+        }, 5000);
+      });
+
+      ksUseInEncBtn.addEventListener('click', () => {
+        if (!lastGenerated) return;
+        encKeystringInput.value = lastGenerated.keystring;
+        encSecretInput.value = lastGenerated.sleutel;
+        encStatusEl.classList.add('ok');
+        encStatusEl.textContent = `Keystring van "${lastGenerated.signer}" geladen in RAM.`;
+        showView('encrypt');
+      });
+
+      /* ======================================================================
+         EVENT LISTENERS — PANEEL 2: .MD VERSLEUTELEN VOOR GITHUB
+         ====================================================================== */
+      encFileInput.addEventListener('change', async () => {
+        const file = encFileInput.files && encFileInput.files[0];
+        if (!file) return;
+        loadedEncryptFileName = /\.md$/i.test(file.name) ? file.name : `${file.name}.md`;
+        encMdInput.value = await file.text();
+        encStatusEl.classList.add('ok');
+        encStatusEl.textContent = `Bestand "${file.name}" geladen.`;
+      });
+
+      encRunBtn.addEventListener('click', async () => {
+        const ks = encKeystringInput.value.trim();
+        const secret = encSecretInput.value;
+        const rawMd = encMdInput.value;
+
+        encStatusEl.classList.remove('ok');
+        if (!ks || !secret) {
+          encStatusEl.textContent = 'Vul zowel de Keystring (KS1...) als de bijbehorende Geheime sleutel in.';
+          return;
+        }
+        if (!rawMd.trim()) {
+          encStatusEl.textContent = 'Laad eerst een .md-bestand of plak Markdown-tekst.';
+          return;
+        }
+
+        encStatusEl.textContent = 'Keystring verifiëren en .md versleutelen (PBKDF2 + AES-256-GCM)...';
+        try {
+          const sourceMd = encPermanentPii.checked
+            ? redactSensitiveText(rawMd, true).text
+            : rawMd;
+          const { mdOutput, payload, signer } = await encryptMarkdownKs2(sourceMd, secret, ks);
+          lastEncryptedMd = mdOutput;
+          encOutputEl.value = mdOutput;
+          encResultBox.hidden = false;
+
+          encStatusEl.classList.add('ok');
+          encStatusEl.textContent = `Versleuteld voor "${signer}" (ksHash: ${payload.ksHash.slice(0, 12)}…). Klaar voor GitHub.`;
+        } catch (err) {
+          encStatusEl.textContent = `Versleuteling geweigerd: ${err.message}`;
+        }
+      });
+
+      encDownloadBtn.addEventListener('click', () => {
+        if (!lastEncryptedMd) return;
+        const blob = new Blob([lastEncryptedMd], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = loadedEncryptFileName || 'document.md';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      encCopyBtn.addEventListener('click', () => {
+        if (!lastEncryptedMd) return;
+        const ok = copyTextSafe(lastEncryptedMd);
+        encStatusEl.classList.toggle('ok', ok);
+        encStatusEl.textContent = ok ? 'Versleutelde .md-broncode gekopieerd.' : 'Kopiëren mislukt.';
+      });
+
+      /* ======================================================================
+         EVENT LISTENERS — DOCUMENTLEZER & LATEX-INTERACTIE
+         ====================================================================== */
+      vaultUnlockForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await attemptVaultUnlock(
+          vaultSecretInput.value,
+          vaultKsInput.value,
+          vaultRememberSession.checked
+        );
+      });
+
+      vaultQuickUnlockBtn.addEventListener('click', async () => {
+        if (!sessionKeyring) return;
+        await attemptVaultUnlock(sessionKeyring.sleutel, sessionKeyring.keystring, true);
+      });
+
+      vaultFillDemoBtn.addEventListener('click', () => {
+        if (!activeDemoCreds) return;
+        vaultKsInput.value = activeDemoCreds.keystring;
+        vaultSecretInput.value = activeDemoCreds.sleutel;
+        vaultUnlockFeedback.classList.add('ok');
+        vaultUnlockFeedback.textContent = 'Tijdelijke demo-Keystring en sleutel ingevuld — klik op "Verifieer & Ontgrendel document".';
+      });
+
+      readerLockNowBtn.addEventListener('click', lockEverythingNow);
+      vaultRelockInlineBtn.addEventListener('click', lockEverythingNow);
+
+      // LaTeX klik-acties in de documentlezer
+      readerContentEl.addEventListener('click', (e) => {
         const copyBtn = e.target.closest('[data-copy-latex]');
         if (copyBtn) {
           const idx = Number(copyBtn.getAttribute('data-copy-latex'));
@@ -1640,7 +2318,7 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
             copyTextSafe(tex);
             const orig = copyBtn.textContent;
             copyBtn.textContent = 'Gekopieerd!';
-            setTimeout(() => { copyBtn.textContent = orig; }, 1500);
+            setTimeout(() => { copyBtn.textContent = orig; }, 1400);
           }
           return;
         }
@@ -1684,488 +2362,12 @@ $$P_g = \frac{n_{\text{toegewezen},g}}{n_{\text{aanmeldingen},g}}$$
       });
 
       /* ======================================================================
-         DOCUMENTEN OPENEN (GITHUB / VERCEL / VOORBEELD / VERSLEUTELD)
+         INITIALISATIE
          ====================================================================== */
-      const resetReaderState = () => {
-        currentMdText = '';
-        currentEncryptedRaw = '';
-        currentLatexList = [];
-        unlockedSession = null;
-        copyAllLatexBtn.hidden = true;
-        lockEncDocBtn.hidden = true;
-        encUnlockBox.hidden = true;
-        encUnlockPassword.value = '';
-        encUnlockFeedback.textContent = '';
-        redactBar.hidden = false;
-        unlockForm.hidden = true;
-        unlockKeyInput.value = '';
-        unlockSigInput.value = '';
-        unlockFeedback.textContent = '';
-        redactCountEl.textContent = '';
-        readerContent.textContent = '';
-      };
-
-      const loadMarkdownIntoReader = async (mdText) => {
-        const encData = parseEncryptedMarkdown(mdText);
-        if (encData) {
-          currentEncryptedRaw = mdText;
-          currentMdText = '';
-          redactBar.hidden = true;
-          encUnlockBox.hidden = false;
-          lockEncDocBtn.hidden = true;
-          readerStatus.textContent = '';
-          encUnlockPassword.focus();
-          return;
-        }
-        currentMdText = mdText;
-        encUnlockBox.hidden = true;
-        redactBar.hidden = false;
-        readerStatus.textContent = '';
-        await renderCurrentDocument();
-      };
-
-      const openDemoDocument = async () => {
-        resetReaderState();
-        currentFileName = 'voorbeeld-toedeling-latex.md';
-        showView('reader');
-        readerRawLink.hidden = true;
-        readerGhLink.hidden = true;
-        await loadMarkdownIntoReader(DEMO_MD);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      };
-
-      const openDocument = async (fileName) => {
-        const myToken = ++activeLoadToken;
-        resetReaderState();
-        currentFileName = fileName;
-        showView('reader');
-
-        const file = allFiles.find((f) => f.name === fileName);
-        const ghUrl = file ? file.html_url : `https://github.com/${OWNER}/${REPO}/blob/main/${encodeURIComponent(fileName)}`;
-        const rawFallback = file && file.download_url
-          ? file.download_url
-          : `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${encodeURIComponent(fileName)}`;
-        const localUrl = `./${encodeURIComponent(fileName)}`;
-
-        readerRawLink.hidden = false;
-        readerGhLink.hidden = false;
-        readerGhLink.href = ghUrl;
-        readerRawLink.href = rawFallback;
-        readerStatus.textContent = `Document "${fileName}" laden...`;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
-        try {
-          let res = null;
-          if (window.location.protocol.startsWith('http')) {
-            try {
-              const localRes = await fetch(localUrl);
-              if (localRes.ok && !(localRes.headers.get('content-type') || '').includes('text/html')) {
-                res = localRes;
-                readerRawLink.href = localUrl;
-              }
-            } catch (_) {}
-          }
-          if (!res) res = await fetch(rawFallback);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-          const mdText = await res.text();
-          if (myToken !== activeLoadToken) return;
-          await loadMarkdownIntoReader(mdText);
-        } catch (err) {
-          if (myToken !== activeLoadToken) return;
-          readerStatus.textContent = '';
-          const box = document.createElement('div');
-          box.className = 'error-box';
-          box.textContent = `Kon "${fileName}" niet direct ophalen (${err.message}). Open het bestand via GitHub rechtsboven.`;
-          readerContent.appendChild(box);
-        }
-      };
-
-      const closeDocument = () => {
-        activeLoadToken += 1;
-        resetReaderState();
-        currentFileName = '';
-        showView('list');
-        if (window.location.hash.startsWith('#doc=')) {
-          try {
-            history.replaceState(null, '', window.location.pathname + window.location.search);
-          } catch (_) {}
-        }
-      };
-
-      const syncFromHash = () => {
-        const match = window.location.hash.match(/^#doc=(.+)$/);
-        if (match) {
-          try {
-            openDocument(decodeURIComponent(match[1]));
-          } catch (_) {
-            showView('list');
-          }
-        } else {
-          showView('list');
-        }
-      };
-
-      /* ======================================================================
-         OVERZICHTSLIJST & GITHUB API
-         ====================================================================== */
-      const renderList = (files) => {
-        listEl.textContent = '';
-        if (files.length === 0) {
-          statusEl.textContent = 'Geen overeenkomende MD-documenten gevonden.';
-          return;
-        }
-        statusEl.textContent = `${files.length} MD-document${files.length === 1 ? '' : 'en'} weergegeven.`;
-
-        const fragment = document.createDocumentFragment();
-        files.forEach((file) => {
-          const isEnc = /\.enc$/i.test(file.name);
-          const cleanName = file.name.replace(/\.md(\.enc)?$/i, '');
-          const vercelHash = `#doc=${encodeURIComponent(file.name)}`;
-
-          const li = document.createElement('li');
-          li.className = 'doc-item';
-
-          const titleLink = document.createElement('a');
-          titleLink.className = 'doc-link';
-          titleLink.href = vercelHash;
-          const titleSpan = document.createElement('span');
-          titleSpan.className = 'doc-title';
-          titleSpan.textContent = cleanName;
-          titleLink.appendChild(titleSpan);
-
-          const metaSpan = document.createElement('span');
-          metaSpan.className = 'doc-meta';
-
-          const sizeSpan = document.createElement('span');
-          sizeSpan.textContent = formatSize(file.size);
-          metaSpan.appendChild(sizeSpan);
-
-          const mdBadge = document.createElement('span');
-          mdBadge.className = 'badge badge-md';
-          mdBadge.textContent = 'MD';
-          metaSpan.appendChild(mdBadge);
-
-          if (isEnc) {
-            const encBadge = document.createElement('span');
-            encBadge.className = 'badge badge-enc';
-            encBadge.textContent = 'ENC';
-            metaSpan.appendChild(encBadge);
-          }
-
-          const vercelLink = document.createElement('a');
-          vercelLink.className = 'btn-link btn-small btn-accent';
-          vercelLink.href = vercelHash;
-          vercelLink.textContent = 'Vercel';
-
-          const ghLink = document.createElement('a');
-          ghLink.className = 'btn-link btn-small';
-          ghLink.href = file.html_url;
-          ghLink.target = '_blank';
-          ghLink.rel = 'noopener noreferrer';
-          ghLink.textContent = 'GitHub ↗';
-
-          metaSpan.appendChild(vercelLink);
-          metaSpan.appendChild(ghLink);
-
-          li.appendChild(titleLink);
-          li.appendChild(metaSpan);
-          fragment.appendChild(li);
-        });
-
-        listEl.appendChild(fragment);
-      };
-
-      const applyFilter = () => {
-        const term = filterInput.value.trim().toLowerCase();
-        const filtered = term ? allFiles.filter((f) => f.name.toLowerCase().includes(term)) : allFiles;
-        renderList(filtered);
-      };
-
-      const renderError = (message) => {
-        statusEl.textContent = '';
-        listEl.textContent = '';
-        const li = document.createElement('li');
-        li.className = 'error-box';
-        li.appendChild(document.createTextNode(`Kon de GitHub-lijst niet laden (${message}). Gebruik "Open voorbeeld (.md met LaTeX)" of bekijk `));
-        const a = document.createElement('a');
-        a.href = `https://github.com/${OWNER}/${REPO}`;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = `github.com/${OWNER}/${REPO}`;
-        li.appendChild(a);
-        li.appendChild(document.createTextNode('.'));
-        listEl.appendChild(li);
-      };
-
-      const loadFiles = async (forceRefresh = false) => {
-        statusEl.textContent = 'MD-documenten ophalen uit GitHub...';
-        listEl.textContent = '';
-
-        try {
-          if (!forceRefresh) {
-            try {
-              const cached = sessionStorage.getItem(CACHE_KEY);
-              if (cached) {
-                const { ts, data } = JSON.parse(cached);
-                if (Array.isArray(data) && Date.now() - ts < CACHE_TTL) {
-                  allFiles = data;
-                  lastUpdatedEl.textContent = `Bijgewerkt: ${new Date(ts).toLocaleTimeString('nl-NL')}`;
-                  applyFilter();
-                  syncFromHash();
-                  return;
-                }
-              }
-            } catch (_) {}
-          }
-
-          const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
-          if (!res.ok) throw new Error(`GitHub API status ${res.status}`);
-
-          const items = await res.json();
-          allFiles = items
-            .filter((item) => item.type === 'file' && /\.md(\.enc)?$/i.test(item.name) && !EXCLUDE.has(item.name))
-            .sort((a, b) => a.name.localeCompare(b.name, 'nl'));
-
-          const now = Date.now();
-          try {
-            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: now, data: allFiles }));
-          } catch (_) {}
-          lastUpdatedEl.textContent = `Bijgewerkt: ${new Date(now).toLocaleTimeString('nl-NL')}`;
-          applyFilter();
-          syncFromHash();
-        } catch (err) {
-          renderError(err.message);
-        }
-      };
-
-      /* ======================================================================
-         EVENT LISTENERS
-         ====================================================================== */
-      filterInput.addEventListener('input', applyFilter);
-      refreshBtn.addEventListener('click', () => loadFiles(true));
-      openDemoBtn.addEventListener('click', openDemoDocument);
-      backBtn.addEventListener('click', closeDocument);
-      window.addEventListener('hashchange', syncFromHash);
-
-      openKeystringBtn.addEventListener('click', () => showView('keystring'));
-      keystringBackBtn.addEventListener('click', () => showView('list'));
-      openEncryptBtn.addEventListener('click', () => showView('encrypt'));
-      encryptBackBtn.addEventListener('click', () => showView('list'));
-
-      // AES-ontsleuteling in lezer
-      encUnlockForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const encData = parseEncryptedMarkdown(currentEncryptedRaw);
-        if (!encData) return;
-        encUnlockFeedback.textContent = 'Ontsleutelen...';
-        try {
-          const plainMd = await decryptFullMarkdown(encData, encUnlockPassword.value);
-          encUnlockPassword.value = '';
-          encUnlockFeedback.textContent = '';
-          encUnlockBox.hidden = true;
-          redactBar.hidden = false;
-          lockEncDocBtn.hidden = false;
-          currentMdText = plainMd;
-          await renderCurrentDocument();
-        } catch (_) {
-          encUnlockFeedback.textContent = 'Onjuist wachtwoord of beschadigd bestand.';
-        }
-      });
-
-      lockEncDocBtn.addEventListener('click', () => {
-        if (!currentEncryptedRaw) return;
-        currentMdText = '';
-        unlockedSession = null;
-        readerContent.textContent = '';
-        copyAllLatexBtn.hidden = true;
-        lockEncDocBtn.hidden = true;
-        redactBar.hidden = true;
-        encUnlockBox.hidden = false;
-        encUnlockPassword.focus();
-      });
-
-      // Keystring-verificatie in lezer
-      unlockPanelBtn.addEventListener('click', () => {
-        unlockForm.hidden = !unlockForm.hidden;
-        if (!unlockForm.hidden) unlockKeyInput.focus();
-      });
-
-      unlockForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const secret = unlockKeyInput.value;
-        const keystring = unlockSigInput.value.trim();
-        const docLockHash = extractDocumentLockHash(currentMdText);
-        unlockFeedback.textContent = 'Handtekening verifiëren...';
-        const verdict = await verifyKeystring(secret, keystring, docLockHash);
-        if (!verdict.ok) {
-          unlockFeedback.textContent = `Geweigerd: ${verdict.reason}`;
-          return;
-        }
-        unlockedSession = { signer: verdict.signer, secret, saltHex: verdict.saltHex, keystring: verdict.keystring };
-        unlockKeyInput.value = '';
-        unlockSigInput.value = '';
-        await renderCurrentDocument();
-      });
-
-      relockBtn.addEventListener('click', async () => {
-        unlockedSession = null;
-        unlockForm.hidden = true;
-        unlockKeyInput.value = '';
-        unlockSigInput.value = '';
-        unlockFeedback.textContent = '';
-        await renderCurrentDocument();
-      });
-
-      redactCustomInput.addEventListener('input', () => {
-        if (!unlockedSession) renderCurrentDocument();
-      });
-
-      // Keystring-generator
-      ksGenerateBtn.addEventListener('click', async () => {
-        const signer = ksSignerInput.value.trim();
-        const secret = ksSecretInput.value;
-        if (!signer) {
-          ksStatusEl.textContent = 'Vul een ondertekenaar of dossierkenmerk in.';
-          return;
-        }
-        if (secret.length < 8) {
-          ksStatusEl.textContent = 'Kies een sleutel van minimaal 8 tekens.';
-          return;
-        }
-        ksStatusEl.textContent = 'Keystring berekenen...';
-        try {
-          const { keystring, saltHex, lockHash } = await generateKeystring(signer, secret);
-          lastGeneratedKeystring = keystring;
-          ksOutputEl.classList.remove('revealed');
-          ksOutputEl.textContent = '█'.repeat(64);
-          ksResultWrap.hidden = false;
-          ksCopyBtn.hidden = false;
-          ksRevealBtn.hidden = false;
-
-          const rawMd = ksMdInput.value;
-          if (rawMd.trim()) {
-            const aesKey = await deriveAesKey(secret, enc.encode(`KS1-PII-${saltHex}`), 120000);
-            const captured = [];
-            const { text: tokenized, count } = redactPersonalData(rawMd, ksExtraTermsInput.value, (m) => {
-              const idx = captured.length;
-              captured.push(m);
-              return `@@ENC_SLOT_${idx}@@`;
-            });
-            let encryptedMd = tokenized;
-            for (let i = 0; i < captured.length; i++) {
-              const iv = crypto.getRandomValues(new Uint8Array(12));
-              const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, enc.encode(captured[i]));
-              encryptedMd = encryptedMd.replace(`@@ENC_SLOT_${i}@@`, `[[PII:v1:${bytesToHex(iv)}:${bytesToHex(cipher)}]]`);
-            }
-            lastGeneratedMd = `<!-- KEYSTRING-LOCK: ${lockHash} -->\n${encryptedMd}`;
-            ksMdOutputEl.value = lastGeneratedMd;
-            ksMdResultWrap.hidden = false;
-            ksCopyMdBtn.hidden = false;
-            ksDownloadMdBtn.hidden = false;
-            ksStatusEl.textContent = `Keystring op zwart gereed — ${count} gegeven${count === 1 ? '' : 's'} versleuteld.`;
-          } else {
-            lastGeneratedMd = '';
-            ksMdResultWrap.hidden = true;
-            ksCopyMdBtn.hidden = true;
-            ksDownloadMdBtn.hidden = true;
-            ksStatusEl.textContent = 'Keystring op zwart gereed.';
-          }
-        } catch (err) {
-          ksStatusEl.textContent = `Fout: ${err.message}`;
-        }
-      });
-
-      ksCopyBtn.addEventListener('click', () => {
-        if (!lastGeneratedKeystring) return;
-        ksStatusEl.textContent = copyTextSafe(lastGeneratedKeystring)
-          ? 'Keystring gekopieerd (blijft op zwart).'
-          : 'Kopiëren mislukt.';
-      });
-
-      ksRevealBtn.addEventListener('click', () => {
-        if (!lastGeneratedKeystring) return;
-        clearTimeout(revealTimer);
-        ksOutputEl.classList.add('revealed');
-        ksOutputEl.textContent = lastGeneratedKeystring;
-        revealTimer = setTimeout(() => {
-          ksOutputEl.classList.remove('revealed');
-          ksOutputEl.textContent = '█'.repeat(64);
-        }, 5000);
-      });
-
-      ksCopyMdBtn.addEventListener('click', () => {
-        if (!lastGeneratedMd) return;
-        ksStatusEl.textContent = copyTextSafe(lastGeneratedMd) ? 'Versleutelde .md gekopieerd.' : 'Kopiëren mislukt.';
-      });
-
-      ksDownloadMdBtn.addEventListener('click', () => {
-        if (!lastGeneratedMd) return;
-        const blob = new Blob([lastGeneratedMd], { type: 'text/markdown;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'document-keystring.md';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      });
-
-      // AES-256-GCM Versleutelpaneel
-      encFileInput.addEventListener('change', async () => {
-        const file = encFileInput.files && encFileInput.files[0];
-        if (!file) return;
-        encMdInput.value = await file.text();
-        encStatusEl.textContent = `Bestand "${file.name}" geladen.`;
-      });
-
-      encRunBtn.addEventListener('click', async () => {
-        const raw = encMdInput.value;
-        const pw = encPasswordInput.value;
-        if (!raw.trim()) {
-          encStatusEl.textContent = 'Plak eerst Markdown-tekst of laad een bestand.';
-          return;
-        }
-        if (pw.length < 8) {
-          encStatusEl.textContent = 'Kies een wachtwoord van minimaal 8 tekens.';
-          return;
-        }
-        encStatusEl.textContent = 'Versleutelen (AES-256-GCM)...';
-        try {
-          const source = encPermanentRedact.checked
-            ? redactPersonalData(raw, '', () => '████').text
-            : raw;
-          lastEncryptedOutput = await encryptFullMarkdown(source, pw);
-          encMdOutputEl.value = lastEncryptedOutput;
-          encResultWrap.hidden = false;
-          encCopyBtn.hidden = false;
-          encDownloadBtn.hidden = false;
-          encStatusEl.textContent = 'Document versleuteld en klaar voor GitHub & Vercel.';
-        } catch (err) {
-          encStatusEl.textContent = `Fout: ${err.message}`;
-        }
-      });
-
-      encCopyBtn.addEventListener('click', () => {
-        if (!lastEncryptedOutput) return;
-        encStatusEl.textContent = copyTextSafe(lastEncryptedOutput) ? 'Versleutelde .md gekopieerd.' : 'Kopiëren mislukt.';
-      });
-
-      encDownloadBtn.addEventListener('click', () => {
-        if (!lastEncryptedOutput) return;
-        const blob = new Blob([lastEncryptedOutput], { type: 'text/markdown;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'document-versleuteld.md';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      });
-
-      // Starten
+      if (!isCryptoSupported()) {
+        cryptoWarningEl.hidden = false;
+      }
+      updateSessionUi();
       loadFiles();
     })();
   </script>
