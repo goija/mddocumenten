@@ -346,6 +346,81 @@
       font-size: 0.9rem;
     }
 
+    /* Zwartlakken van persoonsgegevens */
+    .redact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.7rem 0.85rem;
+      margin-bottom: 1.1rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid #000000;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+
+    .redact-bar input[type="text"] {
+      flex: 1 1 200px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 0.35rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .redact-bar input[type="text"]:focus {
+      outline: 2px solid #000000;
+      border-color: #000000;
+    }
+
+    .redact-toggle-on {
+      background-color: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+
+    .redact-toggle-on:hover,
+    .redact-toggle-on:focus-visible {
+      background-color: #222222;
+      color: #ffffff;
+      border-color: #222222;
+    }
+
+    .redact-count {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .redacted {
+      display: inline-block;
+      background-color: #000000;
+      color: #000000;
+      border-radius: 2px;
+      padding: 0 0.25em;
+      line-height: 1.25;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    @media print {
+      .controls,
+      .reader-bar,
+      .redact-bar,
+      footer {
+        display: none;
+      }
+      .redacted {
+        background-color: #000000 !important;
+        color: #000000 !important;
+      }
+    }
+
     footer {
       margin-top: 2.5rem;
       padding-top: 1rem;
@@ -410,6 +485,16 @@
             <a id="reader-gh-link" class="doc-action doc-action-vercel" href="#" target="_blank" rel="noopener noreferrer">Bekijk op GitHub &#8599;</a>
           </div>
         </div>
+        <div class="redact-bar" aria-label="Persoonsgegevens zwartlakken">
+          <button type="button" id="redact-toggle" class="redact-toggle-on" aria-pressed="true">Persoonsgegevens zwart: AAN</button>
+          <input
+            type="text"
+            id="redact-custom"
+            placeholder="Extra namen/termen (komma-gescheiden)..."
+            aria-label="Extra namen of termen om zwart te maken"
+          >
+          <span id="redact-count" class="redact-count" aria-live="polite"></span>
+        </div>
         <p id="reader-status" class="status" aria-live="polite"></p>
         <article id="reader-content" class="md-content"></article>
       </section>
@@ -436,6 +521,9 @@
       const readerGhLink = document.getElementById('reader-gh-link');
       const readerRawLink = document.getElementById('reader-raw-link');
       const backBtn = document.getElementById('back-btn');
+      const redactToggleBtn = document.getElementById('redact-toggle');
+      const redactCustomInput = document.getElementById('redact-custom');
+      const redactCountEl = document.getElementById('redact-count');
 
       const listEl = document.getElementById('repo-links');
       const statusEl = document.getElementById('status');
@@ -444,6 +532,8 @@
       const lastUpdatedEl = document.getElementById('last-updated');
 
       let allFiles = [];
+      let currentMdText = '';
+      let redactEnabled = true;
 
       // Lettergrootte-regeling (standaard 19px)
       let currentFont = 19;
@@ -466,6 +556,74 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+
+      // Automatisch zwartlakken van persoonsgegevens vóór HTML-weergave
+      const redactPersonalData = (md, customTermsRaw) => {
+        let count = 0;
+        const makeToken = (matchText) => {
+          count += 1;
+          const len = Math.min(18, Math.max(4, matchText.trim().length));
+          return `@@REDACT_${len}@@`;
+        };
+
+        let text = md;
+
+        // 1. Extra handmatig opgegeven termen (komma-gescheiden)
+        const extraTerms = (customTermsRaw || '')
+          .split(',')
+          .map((t) => t.trim())
+          .filter((t) => t.length >= 2);
+        extraTerms.forEach((term) => {
+          const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          text = text.replace(new RegExp(escaped, 'gi'), (m) => makeToken(m));
+        });
+
+        // 2. E-mailadressen
+        text = text.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, (m) => makeToken(m));
+
+        // 3. IBAN-bankrekeningnummers
+        text = text.replace(/\b[A-Z]{2}\d{2}\s?(?:[A-Z0-9]{4}\s?){2,5}[A-Z0-9]{1,4}\b/g, (m) => makeToken(m));
+
+        // 4. Telefoonnummers (NL en internationaal)
+        text = text.replace(/(?:\+31|0031|\b0)(?:[\s.-]?\d){8,9}\b/g, (m) => makeToken(m));
+
+        // 5. Nederlandse postcodes (+ eventuele plaatsnaam direct erachter)
+        text = text.replace(/\b[1-9]\d{3}\s?[A-Z]{2}(?:\s+[A-Z][a-zA-ZÀ-ÿ'-]+)?\b/g, (m) => makeToken(m));
+
+        // 6. Zaaknummers, BSN en lange kenmerken (6-10 cijfers, evt. met dossiercode)
+        text = text.replace(/\b\d{6,10}(?:\s*[\\\/-]\s*[A-Z]{2,6}(?:\s+[A-Z]{2,6})?\s*\d{2,4}-\d{2,6})?\b/g, (m) => makeToken(m));
+
+        // 7. Straatnamen met huisnummer of "…weg te Plaats"
+        text = text.replace(
+          /\b(?:De\s+Mees|[A-Z][a-zA-ZÀ-ÿ'-]*(?:weg|straat|laan|plein|gracht|dijk|kade|hof|steeg|dreef|singel|pad|oord))\s+(?:\d{1,4}[a-zA-Z]?|te\s+[A-Z][a-zA-ZÀ-ÿ'-]+)\b/g,
+          (m) => makeToken(m)
+        );
+
+        // 8. Persoonsnamen na aanspreektitels (behoudt de titel, lakt de naam zwart)
+        text = text.replace(
+          /(\b(?:de\s+heer|mevrouw|dhr\.|mw\.|mr\.|dr\.|ir\.|prof\.|wijlen(?:\s+de\s+heer|\s+mevrouw)?)\s+)((?:[A-Z]\.){1,5}\s*[A-Z][a-zA-ZÀ-ÿ'-]+(?:-[A-Z][a-zA-ZÀ-ÿ'-]+)?|[A-Z][a-zA-ZÀ-ÿ'-]+(?:\s+(?:van|de|den|der|het|te|ten|ter|op|in|uit|tot)\s+[A-Z][a-zA-ZÀ-ÿ'-]+|(?:-[A-Z][a-zA-ZÀ-ÿ'-]+)?))/gi,
+          (_, prefix, naam) => prefix + makeToken(naam)
+        );
+
+        return { text, count };
+      };
+
+      const applyRedactionSpans = (htmlStr) => htmlStr.replace(
+        /@@REDACT_(\d+)@@/g,
+        (_, len) => `<span class="redacted" title="Persoonsgegeven zwartgelakt" aria-label="[zwartgelakt]">${'█'.repeat(Number(len))}</span>`
+      );
+
+      const renderCurrentDocument = () => {
+        if (!currentMdText) return;
+        if (redactEnabled) {
+          const { text, count } = redactPersonalData(currentMdText, redactCustomInput.value);
+          readerContent.innerHTML = applyRedactionSpans(renderMarkdown(text));
+          redactCountEl.textContent = `${count} persoonsgegeven${count === 1 ? '' : 's'} zwartgelakt`;
+        } else {
+          readerContent.innerHTML = renderMarkdown(currentMdText);
+          redactCountEl.textContent = 'Zwartlakken staat uit';
+        }
+      };
 
       const renderInline = (text) => {
         let out = escapeHtml(text);
@@ -628,11 +786,14 @@
           }
 
           const mdText = await res.text();
+          currentMdText = mdText;
           readerStatus.textContent = '';
-          readerContent.innerHTML = renderMarkdown(mdText);
+          renderCurrentDocument();
         } catch (err) {
+          currentMdText = '';
           readerStatus.textContent = '';
           readerContent.textContent = '';
+          redactCountEl.textContent = '';
           const box = document.createElement('div');
           box.className = 'error-box';
           box.textContent = `Kon "${fileName}" niet direct weergeven (${err.message}). Gebruik de knop "Bekijk op GitHub" rechtsboven.`;
@@ -641,6 +802,8 @@
       };
 
       const closeDocument = () => {
+        currentMdText = '';
+        redactCountEl.textContent = '';
         readerView.hidden = true;
         listView.hidden = false;
         if (window.location.hash.startsWith('#doc=')) {
@@ -791,6 +954,18 @@
       filterInput.addEventListener('input', applyFilter);
       refreshBtn.addEventListener('click', () => loadFiles(true));
       backBtn.addEventListener('click', closeDocument);
+      redactToggleBtn.addEventListener('click', () => {
+        redactEnabled = !redactEnabled;
+        redactToggleBtn.setAttribute('aria-pressed', String(redactEnabled));
+        redactToggleBtn.classList.toggle('redact-toggle-on', redactEnabled);
+        redactToggleBtn.textContent = redactEnabled
+          ? 'Persoonsgegevens zwart: AAN'
+          : 'Persoonsgegevens zwart: UIT';
+        renderCurrentDocument();
+      });
+      redactCustomInput.addEventListener('input', () => {
+        if (redactEnabled) renderCurrentDocument();
+      });
       window.addEventListener('hashchange', syncFromHash);
 
       loadFiles();
