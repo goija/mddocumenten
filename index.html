@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <title>MD Documenten — Overzicht &amp; Zwartlakken (goija/mddocumenten)</title>
   <style>
     :root {
@@ -810,6 +811,7 @@
       <nav class="nav-bar" aria-label="Hoofdmenu">
         <button type="button" id="nav-docs-btn" class="btn-active">Documenten</button>
         <button type="button" id="nav-encrypt-btn" class="btn-accent">Document versleutelen</button>
+        <button type="button" id="nav-lock-html-btn" class="btn-dark">Versleutel hele index.html</button>
         <button type="button" id="nav-demo-btn">Voorbeeld testen</button>
       </nav>
     </header>
@@ -965,6 +967,58 @@
       </section>
 
       <!-- ====================================================================
+           2B. VOLLEDIGE INDEX.HTML VERSLEUTELEN (ANTI-SCRAPE / BRON ONZICHTBAAR)
+           ==================================================================== -->
+      <section id="view-lock-html" hidden aria-label="Volledige index.html versleutelen">
+        <div class="card">
+          <h2>Volledige index.html versleutelen (Anti-Scrape &amp; Bron onzichtbaar)</h2>
+          <p>
+            Hiermee versleutel je de <strong>complete HTML-, CSS- en JavaScript-code</strong> van deze pagina met
+            <code>AES-256-GCM</code> (<code>PBKDF2-SHA256</code>, 250.000 iteraties).
+            Op GitHub, voor scrapers en bij <em>Paginabron bekijken</em> (<code>Ctrl+U</code>) is alleen een onleesbare versleutelde bloktekst en een wachtwoordveld zichtbaar.
+          </p>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="lock-html-pw">Hoofdwachtwoord voor toegang (minimaal 8 tekens)</label>
+              <div class="pw-wrap">
+                <input type="password" id="lock-html-pw" class="text-input" placeholder="Kies een sterk wachtwoord" autocomplete="new-password">
+                <button type="button" class="btn-small" data-toggle-pw="lock-html-pw">Toon</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="lock-html-pw2">Bevestig hoofdwachtwoord</label>
+              <div class="pw-wrap">
+                <input type="password" id="lock-html-pw2" class="text-input" placeholder="Herhaal wachtwoord" autocomplete="new-password">
+                <button type="button" class="btn-small" data-toggle-pw="lock-html-pw2">Toon</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="redact-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="lock-html-deterrents" checked>
+              <span>Blokkeer rechtermuisknop en bron-sneltoetsen (<code>Ctrl+U</code>, <code>F12</code>, <code>Ctrl+Shift+I</code>)</span>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="lock-html-run-btn" class="btn-accent">Versleutel &amp; Download index.html</button>
+            <span id="lock-html-msg" class="msg" aria-live="polite"></span>
+          </div>
+
+          <div id="lock-html-out-box" class="field" hidden>
+            <label for="lock-html-out">Versleutelde broncode van <code>index.html</code> (upload dit bestand naar GitHub/Vercel):</label>
+            <textarea id="lock-html-out" class="text-area" readonly></textarea>
+            <div class="action-row">
+              <button type="button" id="lock-html-download-btn" class="btn-accent">Opnieuw downloaden (index.html)</button>
+              <button type="button" id="lock-html-copy-btn" class="btn-dark">Kopieer versleutelde HTML</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
            3. DOCUMENTLEZER
            ==================================================================== -->
       <section id="view-reader" hidden aria-label="Documentlezer">
@@ -1056,10 +1110,12 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       const roleVerweerderBtn = document.getElementById('role-verweerder');
       const navDocsBtn = document.getElementById('nav-docs-btn');
       const navEncryptBtn = document.getElementById('nav-encrypt-btn');
+      const navLockHtmlBtn = document.getElementById('nav-lock-html-btn');
       const navDemoBtn = document.getElementById('nav-demo-btn');
 
       const viewDocs = document.getElementById('view-docs');
       const viewEncrypt = document.getElementById('view-encrypt');
+      const viewLockHtml = document.getElementById('view-lock-html');
       const viewReader = document.getElementById('view-reader');
       const cryptoWarning = document.getElementById('crypto-warning');
 
@@ -1103,6 +1159,16 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       const encDownloadBtn = document.getElementById('enc-download-btn');
       const encCopyBtn = document.getElementById('enc-copy-btn');
 
+      const lockHtmlPw = document.getElementById('lock-html-pw');
+      const lockHtmlPw2 = document.getElementById('lock-html-pw2');
+      const lockHtmlDeterrents = document.getElementById('lock-html-deterrents');
+      const lockHtmlRunBtn = document.getElementById('lock-html-run-btn');
+      const lockHtmlMsg = document.getElementById('lock-html-msg');
+      const lockHtmlOutBox = document.getElementById('lock-html-out-box');
+      const lockHtmlOut = document.getElementById('lock-html-out');
+      const lockHtmlDownloadBtn = document.getElementById('lock-html-download-btn');
+      const lockHtmlCopyBtn = document.getElementById('lock-html-copy-btn');
+
       const readerBackBtn = document.getElementById('reader-back-btn');
       const readerPrintBtn = document.getElementById('reader-print-btn');
       const copyLatexBtn = document.getElementById('copy-latex-btn');
@@ -1129,6 +1195,7 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       let currentVault = null;
       let currentLatex = [];
       let lastEncryptedMd = '';
+      let lastEncryptedHtml = '';
       let encFileName = 'document.md';
 
       /* ======================================================================
@@ -1733,10 +1800,12 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       const showView = (name) => {
         viewDocs.hidden = name !== 'docs';
         viewEncrypt.hidden = name !== 'encrypt';
+        viewLockHtml.hidden = name !== 'lock-html';
         viewReader.hidden = name !== 'reader';
 
         navDocsBtn.classList.toggle('btn-active', name === 'docs');
         navEncryptBtn.classList.toggle('btn-active', name === 'encrypt');
+        navLockHtmlBtn.classList.toggle('btn-active', name === 'lock-html');
       };
 
       const setRole = (role) => {
@@ -1939,31 +2008,148 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
       };
 
       /* ======================================================================
-         OFFLINE LATEX & MARKDOWN RENDERER
+         VOLLEDIGE INDEX.HTML VERSLEUTELEN (ANTI-SCRAPE / ONZICHTBARE BRON)
          ====================================================================== */
-      const renderLatex = (raw) => {
-        let s = escapeHtml(raw.trim());
-        s = s.replace(/\\(?:text|mathrm|mathbf)\{([^}]*)\}/g, '<span style="font-style:normal;">$1</span>');
-        s = s.replace(/\\pmod\{([^}]*)\}/g, ' (mod $1)');
-        s = s.replace(
-          /\\frac\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g,
-          '<span class="math-frac"><span class="math-frac-num">$1</span><span class="math-frac-den">$2</span></span>'
-        );
-        s = s.replace(/\\sqrt\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '√($1)');
-        [
-          [/\\sum/g, '<span class="math-op-big">∑</span>'],
-          [/\\prod/g, '<span class="math-op-big">∏</span>'],
-          [/\\int/g, '<span class="math-op-big">∫</span>'],
-          [/\\ge|\\geq/g, ' ≥ '], [/\\le|\\leq/g, ' ≤ '], [/\\neq/g, ' ≠ '],
-          [/\\approx/g, ' ≈ '], [/\\equiv/g, ' ≡ '], [/\\times/g, ' × '], [/\\cdot/g, ' · '],
-          [/\\pm/g, ' ± '], [/\\infty/g, '∞'], [/\\to/g, ' → '],
-          [/\\alpha/g, 'α'], [/\\beta/g, 'β'], [/\\gamma/g, 'γ'], [/\\Delta/g, 'Δ'],
-          [/\\lambda/g, 'λ'], [/\\mu/g, 'μ'], [/\\pi/g, 'π'], [/\\sigma/g, 'σ'],
-          [/\\phi|\\varphi/g, 'φ'], [/\\Psi/g, 'Ψ'], [/\\omega/g, 'ω'], [/\{,\}/g, ',']
-        ].forEach(([re, rep]) => { s = s.replace(re, rep); });
-        s = s.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
-        s = s.replace(/_([A-Za-z0-9])/g, '<sub>$1</sub>').replace(/\^([A-Za-z0-9])/g, '<sup>$1</sup>');
-        return s;
+      const buildCleanIndexSnapshot = (includeDeterrents) => {
+        const clone = document.documentElement.cloneNode(true);
+
+        // Verwijder dynamische runtime-inhoud zodat het schone bronbestand wordt versleuteld
+        const clearIds = [
+          'repo-links', 'reader-content', 'last-updated', 'enc-msg', 'lock-html-msg',
+          'unlock-msg', 'local-add-msg', 'reader-status'
+        ];
+        clearIds.forEach((id) => {
+          const el = clone.querySelector(`#${id}`);
+          if (el) el.textContent = '';
+        });
+
+        const statusClone = clone.querySelector('#status');
+        if (statusClone) statusClone.textContent = 'Documenten ophalen uit GitHub...';
+
+        const progClone = clone.querySelector('#download-progress');
+        if (progClone) { progClone.textContent = ''; progClone.hidden = true; }
+
+        // Zet alle formuliervelden leeg (nooit wachtwoorden of outputs mee-versleutelen)
+        clone.querySelectorAll('input[type="text"], input[type="password"], input[type="search"], textarea').forEach((el) => {
+          el.value = '';
+          el.removeAttribute('value');
+          if (el.tagName === 'TEXTAREA') el.textContent = '';
+        });
+
+        // Verberg tijdelijke schermen en zet overzicht actief
+        ['view-encrypt', 'view-lock-html', 'view-reader', 'enc-out-box', 'lock-html-out-box', 'lock-card', 'local-add-box'].forEach((id) => {
+          const el = clone.querySelector(`#${id}`);
+          if (el) el.hidden = true;
+        });
+        const docsClone = clone.querySelector('#view-docs');
+        if (docsClone) docsClone.hidden = false;
+
+        // Optioneel: voeg anti-inspect/bron-sneltoets blokkade toe aan de ontsleutelde pagina
+        if (includeDeterrents && !clone.querySelector('#anti-inspect-guard')) {
+          const guardScript = document.createElement('script');
+          guardScript.id = 'anti-inspect-guard';
+          guardScript.textContent = `(() => {
+            document.addEventListener('contextmenu', (e) => {
+              if (!e.target.closest('input, textarea')) e.preventDefault();
+            });
+            document.addEventListener('keydown', (e) => {
+              const k = (e.key || '').toLowerCase();
+              const ctrl = e.ctrlKey || e.metaKey;
+              if (k === 'f12' || (ctrl && k === 'u') || (ctrl && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
+                e.preventDefault();
+              }
+            });
+          })();`;
+          const headEl = clone.querySelector('head');
+          if (headEl) headEl.appendChild(guardScript);
+        }
+
+        return '<!DOCTYPE html>\n' + clone.outerHTML;
+      };
+
+      const buildEncryptedIndexHtml = async (masterPassword, includeDeterrents) => {
+        requireCrypto();
+        const iter = 250000;
+        const cleanHtml = buildCleanIndexSnapshot(includeDeterrents);
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(masterPassword, salt, iter);
+        const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(cleanHtml));
+
+        const payloadJson = JSON.stringify({
+          v: 1,
+          iter,
+          salt: toB64Url(salt),
+          iv: toB64Url(iv),
+          ct: toB64Url(ctBuf)
+        });
+
+        const deterrentBlock = includeDeterrents
+          ? `document.addEventListener('contextmenu',function(e){if(!e.target.closest('input'))e.preventDefault();});
+    document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(k==='f12'||(c&&k==='u')||(c&&e.shiftKey&&(k==='i'||k==='j'||k==='c')))e.preventDefault();});`
+          : '';
+
+        return `<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Beveiligde toegang</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:#ffffff;color:#111111;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.5}
+    .gate{width:100%;max-width:440px;background:#fafafa;border:1.5px solid #dcdcdc;border-left:5px solid #A31C1C;border-radius:10px;padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+    h1{margin:0;font-size:1.3rem}
+    p{margin:0;font-size:.86rem;color:#555555}
+    form{display:flex;flex-direction:column;gap:.75rem}
+    input{width:100%;padding:.65rem .8rem;font-size:.95rem;border:1.5px solid #dcdcdc;border-radius:8px;background:#ffffff;color:#111111}
+    input:focus{outline:2px solid #A31C1C;border-color:#A31C1C}
+    button{padding:.65rem 1rem;font-size:.92rem;font-weight:700;background:#A31C1C;color:#ffffff;border:none;border-radius:8px;cursor:pointer}
+    button:hover{background:#7d1414}
+    .err{font-size:.84rem;font-weight:600;color:#A31C1C;min-height:1.2em}
+  </style>
+</head>
+<body>
+  <main class="gate">
+    <h1>Beveiligde omgeving</h1>
+    <p>De volledige inhoud van deze pagina is versleuteld. Voer het wachtwoord in om te openen.</p>
+    <form id="f" autocomplete="off">
+      <input id="p" type="password" placeholder="Wachtwoord" required autofocus>
+      <button type="submit">Ontsleutel pagina</button>
+      <div id="e" class="err" aria-live="polite"></div>
+    </form>
+  </main>
+  <script>
+  (function(){
+    'use strict';
+    ${deterrentBlock}
+    var PAYLOAD=${payloadJson};
+    var f=document.getElementById('f'),p=document.getElementById('p'),e=document.getElementById('e');
+    function fromB64(s){var c=s.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';var b=atob(c),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+    f.addEventListener('submit',async function(ev){
+      ev.preventDefault();
+      if(!window.crypto||!window.crypto.subtle){e.textContent='Open deze pagina via HTTPS om te ontsleutelen.';return;}
+      var pw=p.value;
+      e.textContent='Ontsleutelen...';
+      try{
+        var te=new TextEncoder(),td=new TextDecoder();
+        var base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);
+        var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:fromB64(PAYLOAD.salt),iterations:PAYLOAD.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+        var buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(PAYLOAD.iv)},key,fromB64(PAYLOAD.ct));
+        var html=td.decode(buf);
+        p.value='';
+        document.open();
+        document.write(html);
+        document.close();
+      }catch(_){
+        e.textContent='Onjuist wachtwoord.';
+      }
+    });
+  })();
+  <\/script>
+</body>
+</html>`;
       };
 
       const renderInline = (text, mathStore) => {
@@ -2201,6 +2387,7 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
         showView('docs');
       });
       navEncryptBtn.addEventListener('click', () => showView('encrypt'));
+      navLockHtmlBtn.addEventListener('click', () => showView('lock-html'));
       navDemoBtn.addEventListener('click', openDemo);
 
       // Zwartlak-keuzes (direct live bijwerken)
@@ -2343,6 +2530,49 @@ $$S = \\sum_{i=1}^{n} w_i s_i$$
         if (copySafe(lastEncryptedMd)) {
           encMsg.classList.add('ok');
           encMsg.textContent = 'Gekopieerd!';
+        }
+      });
+
+      // Volledige index.html versleutelen (Anti-Scrape)
+      lockHtmlRunBtn.addEventListener('click', async () => {
+        const pw = lockHtmlPw.value;
+        const pw2 = lockHtmlPw2.value;
+        lockHtmlMsg.classList.remove('ok');
+
+        if (pw.length < 8) {
+          lockHtmlMsg.textContent = 'Kies een hoofdwachtwoord van minimaal 8 tekens.';
+          return;
+        }
+        if (pw !== pw2) {
+          lockHtmlMsg.textContent = 'De twee wachtwoorden komen niet overeen.';
+          return;
+        }
+
+        lockHtmlMsg.textContent = 'Volledige HTML-code versleutelen (AES-256-GCM)...';
+        try {
+          lastEncryptedHtml = await buildEncryptedIndexHtml(pw, lockHtmlDeterrents.checked);
+          lockHtmlOut.value = lastEncryptedHtml;
+          lockHtmlOutBox.hidden = false;
+          lockHtmlPw.value = '';
+          lockHtmlPw2.value = '';
+
+          triggerBlobDownload(new Blob([lastEncryptedHtml], { type: 'text/html;charset=utf-8' }), 'index.html');
+          lockHtmlMsg.classList.add('ok');
+          lockHtmlMsg.textContent = 'Versleutelde index.html gedownload! Upload dit bestand naar GitHub/Vercel.';
+        } catch (err) {
+          lockHtmlMsg.textContent = err.message;
+        }
+      });
+
+      lockHtmlDownloadBtn.addEventListener('click', () => {
+        if (!lastEncryptedHtml) return;
+        triggerBlobDownload(new Blob([lastEncryptedHtml], { type: 'text/html;charset=utf-8' }), 'index.html');
+      });
+
+      lockHtmlCopyBtn.addEventListener('click', () => {
+        if (copySafe(lastEncryptedHtml)) {
+          lockHtmlMsg.classList.add('ok');
+          lockHtmlMsg.textContent = 'Versleutelde HTML gekopieerd!';
         }
       });
 
